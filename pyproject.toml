@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "p2a"
+version = "0.1.0"
+description = "Vision-guided pick-and-place: pose estimation -> classical IK -> simulated manipulation (MuJoCo + Franka Panda)"
+requires-python = ">=3.10"
+dependencies = [
+    "mujoco>=3.1",
+    "numpy>=1.24",
+    "torch>=2.1",
+    "torchvision>=0.16",
+    "pyyaml>=6.0",
+    "pillow>=9.0",
+    "imageio>=2.30",
+    "tqdm>=4.60",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

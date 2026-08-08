@@ -1,0 +1,425 @@
+{
+  "trials_per_level": 50,
+  "levels": {
+    "clean": {
+      "trials": 50,
+      "success": {
+        "0.05m": {
+          "successes": 50,
+          "trials": 50,
+          "rate": 1.0,
+          "ci95": [
+            0.9286,
+            1.0
+          ]
+        },
+        "0.025m": {
+          "successes": 50,
+          "trials": 50,
+          "rate": 1.0,
+          "ci95": [
+            0.9286,
+            1.0
+          ]
+        }
+      },
+      "failure_modes": {
+        "none": 50,
+        "ik_failure": 0,
+        "grasp_miss": 0,
+        "drop": 0,
+        "place_miss": 0
+      },
+      "final_dist_mm": {
+        "mean": 3.1550514204524687,
+        "median": 2.828614029136185
+      },
+      "est_pos_err_mm": {
+        "mean": 0.0,
+        "p95": 0.0
+      },
+      "class_accuracy": 1.0,
+      "max_jac_cond": 15.769373242893064,
+      "per_object": {
+        "cube": {
+          "0.05m": {
+            "successes": 17,
+            "trials": 17,
+            "rate": 1.0,
+            "ci95": [
+              0.8157,
+              1.0
+            ]
+          },
+          "0.025m": {
+            "successes": 17,
+            "trials": 17,
+            "rate": 1.0,
+            "ci95": [
+              0.8157,
+              1.0
+            ]
+          }
+        },
+        "cylinder": {
+          "0.05m": {
+            "successes": 17,
+            "trials": 17,
+            "rate": 1.0,
+            "ci95": [
+              0.8157,
+              1.0
+            ]
+          },
+          "0.025m": {
+            "successes": 17,
+            "trials": 17,
+            "rate": 1.0,
+            "ci95": [
+              0.8157,
+              1.0
+            ]
+          }
+        },
+        "sphere": {
+          "0.05m": {
+            "successes": 16,
+            "trials": 16,
+            "rate": 1.0,
+            "ci95": [
+              0.8064,
+              1.0
+            ]
+          },
+          "0.025m": {
+            "successes": 16,
+            "trials": 16,
+            "rate": 1.0,
+            "ci95": [
+              0.8064,
+              1.0
+            ]
+          }
+        }
+      },
+      "pos_sigma_mm": 0.0,
+      "yaw_sigma_deg": 0.0,
+      "elapsed_s": 8.9
+    },
+    "low": {
+      "trials": 50,
+      "success": {
+        "0.05m": {
+          "successes": 43,
+          "trials": 50,
+          "rate": 0.86,
+          "ci95": [
+            0.7381,
+            0.9305
+          ]
+        },
+        "0.025m": {
+          "successes": 42,
+          "trials": 50,
+          "rate": 0.84,
+          "ci95": [
+            0.7149,
+            0.9166
+          ]
+        }
+      },
+      "failure_modes": {
+        "none": 43,
+        "ik_failure": 0,
+        "grasp_miss": 1,
+        "drop": 4,
+        "place_miss": 2
+      },
+      "final_dist_mm": {
+        "mean": 13.916017280652838,
+        "median": 4.246312335814552
+      },
+      "est_pos_err_mm": {
+        "mean": 7.234029154689629,
+        "p95": 14.193038575542367
+      },
+      "class_accuracy": 1.0,
+      "max_jac_cond": 15.664010252407978,
+      "per_object": {
+        "cube": {
+          "0.05m": {
+            "successes": 17,
+            "trials": 17,
+            "rate": 1.0,
+            "ci95": [
+              0.8157,
+              1.0
+            ]
+          },
+          "0.025m": {
+            "successes": 17,
+            "trials": 17,
+            "rate": 1.0,
+            "ci95": [
+              0.8157,
+              1.0
+            ]
+          }
+        },
+        "cylinder": {
+          "0.05m": {
+            "successes": 17,
+            "trials": 17,
+            "rate": 1.0,
+            "ci95": [
+              0.8157,
+              1.0
+            ]
+          },
+          "0.025m": {
+            "successes": 17,
+            "trials": 17,
+            "rate": 1.0,
+            "ci95": [
+              0.8157,
+              1.0
+            ]
+          }
+        },
+        "sphere": {
+          "0.05m": {
+            "successes": 9,
+            "trials": 16,
+            "rate": 0.5625,
+            "ci95": [
+              0.3318,
+              0.769
+            ]
+          },
+          "0.025m": {
+            "successes": 8,
+            "trials": 16,
+            "rate": 0.5,
+            "ci95": [
+              0.28,
+              0.72
+            ]
+          }
+        }
+      },
+      "pos_sigma_mm": 5.0,
+      "yaw_sigma_deg": 2.0,
+      "elapsed_s": 7.9
+    },
+    "medium": {
+      "trials": 50,
+      "success": {
+        "0.05m": {
+          "successes": 21,
+          "trials": 50,
+          "rate": 0.42,
+          "ci95": [
+            0.2937,
+            0.5577
+          ]
+        },
+        "0.025m": {
+          "successes": 20,
+          "trials": 50,
+          "rate": 0.4,
+          "ci95": [
+            0.2761,
+            0.5382
+          ]
+        }
+      },
+      "failure_modes": {
+        "none": 21,
+        "ik_failure": 0,
+        "grasp_miss": 25,
+        "drop": 3,
+        "place_miss": 1
+      },
+      "final_dist_mm": {
+        "mean": 122.06862396304166,
+        "median": 69.70742126160023
+      },
+      "est_pos_err_mm": {
+        "mean": 24.048932742036218,
+        "p95": 37.17847813288859
+      },
+      "class_accuracy": 1.0,
+      "max_jac_cond": 16.32956264007345,
+      "per_object": {
+        "cube": {
+          "0.05m": {
+            "successes": 14,
+            "trials": 17,
+            "rate": 0.8235294117647058,
+            "ci95": [
+              0.5897,
+              0.9381
+            ]
+          },
+          "0.025m": {
+            "successes": 13,
+            "trials": 17,
+            "rate": 0.7647058823529411,
+            "ci95": [
+              0.5274,
+              0.9045
+            ]
+          }
+        },
+        "cylinder": {
+          "0.05m": {
+            "successes": 3,
+            "trials": 17,
+            "rate": 0.17647058823529413,
+            "ci95": [
+              0.0619,
+              0.4103
+            ]
+          },
+          "0.025m": {
+            "successes": 3,
+            "trials": 17,
+            "rate": 0.17647058823529413,
+            "ci95": [
+              0.0619,
+              0.4103
+            ]
+          }
+        },
+        "sphere": {
+          "0.05m": {
+            "successes": 4,
+            "trials": 16,
+            "rate": 0.25,
+            "ci95": [
+              0.1018,
+              0.495
+            ]
+          },
+          "0.025m": {
+            "successes": 4,
+            "trials": 16,
+            "rate": 0.25,
+            "ci95": [
+              0.1018,
+              0.495
+            ]
+          }
+        }
+      },
+      "pos_sigma_mm": 15.0,
+      "yaw_sigma_deg": 8.0,
+      "elapsed_s": 5.6
+    },
+    "high": {
+      "trials": 50,
+      "success": {
+        "0.05m": {
+          "successes": 8,
+          "trials": 50,
+          "rate": 0.16,
+          "ci95": [
+            0.0834,
+            0.2851
+          ]
+        },
+        "0.025m": {
+          "successes": 7,
+          "trials": 50,
+          "rate": 0.14,
+          "ci95": [
+            0.0695,
+            0.2619
+          ]
+        }
+      },
+      "failure_modes": {
+        "none": 8,
+        "ik_failure": 0,
+        "grasp_miss": 40,
+        "drop": 1,
+        "place_miss": 1
+      },
+      "final_dist_mm": {
+        "mean": 175.34049600227675,
+        "median": 185.95015635573532
+      },
+      "est_pos_err_mm": {
+        "mean": 52.427922160867965,
+        "p95": 89.42997973236241
+      },
+      "class_accuracy": 1.0,
+      "max_jac_cond": 14.894759832792245,
+      "per_object": {
+        "cube": {
+          "0.05m": {
+            "successes": 4,
+            "trials": 17,
+            "rate": 0.23529411764705882,
+            "ci95": [
+              0.0955,
+              0.4726
+            ]
+          },
+          "0.025m": {
+            "successes": 4,
+            "trials": 17,
+            "rate": 0.23529411764705882,
+            "ci95": [
+              0.0955,
+              0.4726
+            ]
+          }
+        },
+        "cylinder": {
+          "0.05m": {
+            "successes": 2,
+            "trials": 17,
+            "rate": 0.11764705882352941,
+            "ci95": [
+              0.0329,
+              0.3434
+            ]
+          },
+          "0.025m": {
+            "successes": 2,
+            "trials": 17,
+            "rate": 0.11764705882352941,
+            "ci95": [
+              0.0329,
+              0.3434
+            ]
+          }
+        },
+        "sphere": {
+          "0.05m": {
+            "successes": 2,
+            "trials": 16,
+            "rate": 0.125,
+            "ci95": [
+              0.035,
+              0.3602
+            ]
+          },
+          "0.025m": {
+            "successes": 1,
+            "trials": 16,
+            "rate": 0.0625,
+            "ci95": [
+              0.0111,
+              0.2833
+            ]
+          }
+        }
+      },
+      "pos_sigma_mm": 30.0,
+      "yaw_sigma_deg": 15.0,
+      "elapsed_s": 4.0
+    }
+  }
+}

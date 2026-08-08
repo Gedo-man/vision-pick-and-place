@@ -1,0 +1,65 @@
+seed: 0
+
+sim:
+  xml: assets/franka_emika_panda/pick_place_scene.xml
+  obs_camera: obs_cam
+  demo_camera: demo_cam
+  render_size: 448        # square render from the observation camera
+  image_size: 224         # network input after resize
+
+# Object placements are sampled inside this region (arm base is at the origin).
+workspace:
+  x: [0.35, 0.62]
+  y: [-0.22, 0.22]
+  min_obj_target_dist: 0.12   # object start and place target must be this far apart
+
+objects:
+  cube:     { rest_z: 0.025, grasp_z: 0.022, has_yaw: true }
+  cylinder: { rest_z: 0.040, grasp_z: 0.042, has_yaw: false }
+  sphere:   { rest_z: 0.030, grasp_z: 0.030, has_yaw: false }
+
+controller:
+  hover_z: 0.18            # TCP height for pre-grasp / transfer waypoints
+  place_z_offset: 0.010    # place height = grasp_z + this
+  joint_speed: 1.2         # rad/s, joint-space interpolation speed
+  settle_steps: 300        # steps to wait after gripper open/close (0.6 s)
+  lift_check_dz: 0.035     # object must rise this much after lift to count as grasped
+  gripper_open: 255
+  gripper_closed: 0
+
+ik:
+  damping: 0.05
+  max_iters: 150
+  tol_pos: 0.001           # m
+  tol_ori: 0.01            # rad
+  step_max: 0.3            # rad, per-iteration joint step cap
+  nullspace_gain: 0.05
+
+dataset:
+  root: data/pose_dataset
+  n_images: 6000
+  splits: { train: 0.80, val: 0.08, test: 0.12 }
+
+train:
+  epochs: 25
+  batch_size: 64
+  lr: 3.0e-4
+  weight_decay: 1.0e-4
+  pos_loss_weight: 10.0
+  yaw_loss_weight: 2.0
+  num_workers: 4
+  checkpoint: results/pose_model.pt
+
+eval:
+  success_tolerances: [0.05, 0.025]   # m, headline and strict
+  e2e_trials: 100
+  ik_targets: 200
+  # noise ablation: [pos_sigma_m, yaw_sigma_deg]; "clean" baseline is [0, 0]
+  noise_levels:
+    clean:  [0.0, 0.0]
+    low:    [0.005, 2.0]
+    medium: [0.015, 8.0]
+    high:   [0.030, 15.0]
+  ablation_trials_per_level: 50
+  failure_grid_trials_per_cell: 25    # per (object x noise level)
+  stress_trials_per_zone: 15

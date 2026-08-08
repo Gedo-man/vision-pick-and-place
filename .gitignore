@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+data/
+results/pose_model.pt
+results/*.mp4
+.pytest_cache/
