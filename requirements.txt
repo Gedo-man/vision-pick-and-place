@@ -7,4 +7,5 @@ pillow>=9.0
 imageio>=2.30
 imageio-ffmpeg>=0.4
 tqdm>=4.60
+gymnasium>=0.29
 pytest>=7.0

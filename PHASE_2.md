@@ -1,10 +1,14 @@
-# Phase 2 (scoped, NOT built): replacing the IK controller with a learned policy
+# Phase 2 (scoped): replacing the IK controller with a learned policy
+
+**Status:** env wrapper started — `PickPlaceResidualEnv` in
+`src/p2a/control/phase2_env.py` (Gymnasium, residual-on-IK, one RL step =
+one Phase-1 `run_episode`). Training loop / policy eval table not built yet.
 
 This document scopes what swapping the classical controller for a learned
-policy would involve. None of it is implemented. Phase 1 deliberately keeps
-control classical so that the perception-to-action interface, the evaluation
-harness, and the failure taxonomy exist and are trusted *before* any learning
-is added on the control side.
+policy would involve. Phase 1 deliberately keeps control classical so that
+the perception-to-action interface, the evaluation harness, and the failure
+taxonomy exist and are trusted *before* any learning is added on the control
+side.
 
 ## What would change (and what would not)
 
@@ -39,8 +43,9 @@ is brittle.
 ## Concrete work items
 
 - Gymnasium-style env wrapper around `PickPlaceSim` (observation/action
-  spaces, reward, termination) — the sim class was written so this is a thin
-  adapter, not a rewrite.
+  spaces, reward, termination) — **started** (`PickPlaceResidualEnv`, bandit /
+  sparse episodic MDP: residual xyz clipped ±3 cm on the pose estimate, then
+  classical `run_episode`). Remaining: denser multi-step MDP if needed, SB3/CleanRL train loop.
 - Action-space decision: joint-space deltas vs task-space deltas + the
   existing IK as a low-level layer (residual-on-IK is a strong, publishable
   baseline and the lowest-risk option).
