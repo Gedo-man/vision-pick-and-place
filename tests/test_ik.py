@@ -18,33 +18,26 @@ def test_fk_ik_roundtrip_random_targets(sim, solver, cfg):
     rng = np.random.default_rng(0)
     ws = cfg.workspace
     for _ in range(25):
-        target = np.array(
-            [rng.uniform(*ws.x), rng.uniform(*ws.y), rng.uniform(0.02, 0.25)]
-        )
+        target = np.array([rng.uniform(*ws.x), rng.uniform(*ws.y), rng.uniform(0.02, 0.25)])
         quat = topdown_quat(rng.uniform(0, math.pi))
         res = solver.solve(target, quat, q_init=sim.home_arm_qpos)
         assert res.success, f"IK failed for reachable target {target}"
         pos, _ = solver.fk(res.qpos)
         assert np.linalg.norm(pos - target) < 2e-3
 
+
 def test_ik_respects_joint_limits(sim, solver, cfg):
     rng = np.random.default_rng(1)
     ws = cfg.workspace
     for _ in range(10):
-        target = np.array(
-            [rng.uniform(*ws.x), rng.uniform(*ws.y), rng.uniform(0.02, 0.25)]
-        )
-        res = solver.solve(
-            target, topdown_quat(rng.uniform(0, math.pi)), q_init=sim.home_arm_qpos
-        )
+        target = np.array([rng.uniform(*ws.x), rng.uniform(*ws.y), rng.uniform(0.02, 0.25)])
+        res = solver.solve(target, topdown_quat(rng.uniform(0, math.pi)), q_init=sim.home_arm_qpos)
         assert np.all(res.qpos >= solver.q_lo - 1e-9)
         assert np.all(res.qpos <= solver.q_hi + 1e-9)
 
 
 def test_ik_unreachable_target_reports_failure(sim, solver):
-    res = solver.solve(
-        np.array([1.5, 0.0, 0.02]), topdown_quat(0.0), q_init=sim.home_arm_qpos
-    )
+    res = solver.solve(np.array([1.5, 0.0, 0.02]), topdown_quat(0.0), q_init=sim.home_arm_qpos)
     assert not res.success
     assert res.pos_err > 0.1
 

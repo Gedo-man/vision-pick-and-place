@@ -50,7 +50,12 @@ def main():
 
     sim.step_hook = hook
     result = run_episode(
-        sim, controller, estimator, args.object, obj_xy_yaw, target_xy,
+        sim,
+        controller,
+        estimator,
+        args.object,
+        obj_xy_yaw,
+        target_xy,
         list(cfg.eval.success_tolerances),
     )
     sim.step_hook = None

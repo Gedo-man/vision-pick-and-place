@@ -56,8 +56,12 @@ def train(cfg, quiet: bool = False) -> str:
     val_ds = PoseDataset(root, "val")
     center, scale = train_ds.center, train_ds.scale
     train_dl = DataLoader(
-        train_ds, batch_size=tc.batch_size, shuffle=True,
-        num_workers=tc.num_workers, pin_memory=True, drop_last=True,
+        train_ds,
+        batch_size=tc.batch_size,
+        shuffle=True,
+        num_workers=tc.num_workers,
+        pin_memory=True,
+        drop_last=True,
     )
     val_dl = DataLoader(
         val_ds, batch_size=tc.batch_size, num_workers=tc.num_workers, pin_memory=True

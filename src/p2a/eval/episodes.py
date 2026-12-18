@@ -38,9 +38,7 @@ def run_trials(
     for i in range(n_trials):
         obj = objects[i % len(objects)]
         obj_xy_yaw, target_xy = sample_episode(rng, ws)
-        r = run_episode(
-            sim, controller, estimator, obj, obj_xy_yaw, target_xy, tolerances
-        )
+        r = run_episode(sim, controller, estimator, obj, obj_xy_yaw, target_xy, tolerances)
         results.append(r)
         if progress and (i + 1) % 10 == 0:
             done = sum(res.success[max(tolerances)] for res in results)
@@ -56,9 +54,7 @@ def aggregate(results: list[EpisodeResult], tolerances: list) -> dict:
             f"{tol:g}m": summarize_rate(sum(r.success[tol] for r in results), n)
             for tol in tolerances
         },
-        "failure_modes": {
-            m: sum(r.failure_mode == m for r in results) for m in FAILURE_MODES
-        },
+        "failure_modes": {m: sum(r.failure_mode == m for r in results) for m in FAILURE_MODES},
         "final_dist_mm": {
             "mean": float(np.mean([r.final_dist_m for r in results]) * 1000),
             "median": float(np.median([r.final_dist_m for r in results]) * 1000),
@@ -76,9 +72,7 @@ def aggregate(results: list[EpisodeResult], tolerances: list) -> dict:
         subset = [r for r in results if r.object_type == obj]
         if subset:
             out["per_object"][obj] = {
-                f"{tol:g}m": summarize_rate(
-                    sum(r.success[tol] for r in subset), len(subset)
-                )
+                f"{tol:g}m": summarize_rate(sum(r.success[tol] for r in subset), len(subset))
                 for tol in tolerances
             }
     return out

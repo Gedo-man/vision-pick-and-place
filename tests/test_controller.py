@@ -31,8 +31,13 @@ def test_wrap_grasp_yaw_range_and_equivalence():
 def test_ground_truth_pick_place_succeeds(sim, controller, obj):
     """Control verification: with perfect pose input, pick-and-place succeeds."""
     r = run_episode(
-        sim, controller, GroundTruthEstimator(), obj,
-        (0.5, -0.08, 0.6), (0.42, 0.14), TOLS,
+        sim,
+        controller,
+        GroundTruthEstimator(),
+        obj,
+        (0.5, -0.08, 0.6),
+        (0.42, 0.14),
+        TOLS,
     )
     assert r.failure_mode == "none", f"{obj}: {r.failure_mode} at {r.phase_reached}"
     assert r.success[0.05] and r.success[0.025]
@@ -56,8 +61,13 @@ class _BiasedEstimator:
 
 def test_large_pose_error_classified_as_grasp_miss(sim, controller):
     r = run_episode(
-        sim, controller, _BiasedEstimator(0.10), "cube",
-        (0.5, 0.0, 0.0), (0.42, 0.14), TOLS,
+        sim,
+        controller,
+        _BiasedEstimator(0.10),
+        "cube",
+        (0.5, 0.0, 0.0),
+        (0.42, 0.14),
+        TOLS,
     )
     assert r.failure_mode == "grasp_miss"
     assert not r.success[0.05]
@@ -66,8 +76,13 @@ def test_large_pose_error_classified_as_grasp_miss(sim, controller):
 def test_ik_failure_classified(sim, controller):
     """A target far outside the arm's reach must be reported as ik_failure."""
     r = run_episode(
-        sim, controller, GroundTruthEstimator(), "cube",
-        (0.5, 0.0, 0.0), (1.4, 0.0), TOLS,
+        sim,
+        controller,
+        GroundTruthEstimator(),
+        "cube",
+        (0.5, 0.0, 0.0),
+        (1.4, 0.0),
+        TOLS,
     )
     assert r.failure_mode == "ik_failure"
 
@@ -76,8 +91,13 @@ def test_episode_result_serializable(sim, controller):
     import json
 
     r = run_episode(
-        sim, controller, GroundTruthEstimator(), "sphere",
-        (0.48, 0.1, 0.0), (0.55, -0.1), TOLS,
+        sim,
+        controller,
+        GroundTruthEstimator(),
+        "sphere",
+        (0.48, 0.1, 0.0),
+        (0.55, -0.1),
+        TOLS,
     )
     payload = json.dumps(r.to_dict())
     assert "final_dist_m" in payload

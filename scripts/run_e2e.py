@@ -40,9 +40,7 @@ def main():
     rng = np.random.default_rng(seed)
     t0 = time.time()
     print(f"running {n} end-to-end trials with estimator={estimator.name}", flush=True)
-    results = run_trials(
-        sim, controller, estimator, n, tols, rng, cfg.workspace, progress=True
-    )
+    results = run_trials(sim, controller, estimator, n, tols, rng, cfg.workspace, progress=True)
     elapsed = time.time() - t0
     sim.close()
 

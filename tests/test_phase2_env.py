@@ -16,7 +16,6 @@ from p2a.control.phase2_env import (
     _lift_success,
 )
 from p2a.control.pick_place import EpisodeResult
-from p2a.vision.estimator import PoseEstimate
 
 
 def test_obs_dim_constant():
@@ -101,9 +100,7 @@ def test_spaces_without_mujoco_sim():
         nullspace_gain=0.05,
     )
     cfg.eval = SimpleNamespace(success_tolerances=[0.05, 0.025])
-    cfg.workspace = SimpleNamespace(
-        x=[0.35, 0.62], y=[-0.22, 0.22], min_obj_target_dist=0.12
-    )
+    cfg.workspace = SimpleNamespace(x=[0.35, 0.62], y=[-0.22, 0.22], min_obj_target_dist=0.12)
     cfg.objects = SimpleNamespace(
         cube=SimpleNamespace(rest_z=0.025, grasp_z=0.022, has_yaw=True),
         cylinder=SimpleNamespace(rest_z=0.04, grasp_z=0.042, has_yaw=False),

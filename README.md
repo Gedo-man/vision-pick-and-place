@@ -1,99 +1,73 @@
 # Perception-to-action
 
-This README consolidates the project README, dossier, phase 2 plan, and supporting notes into one authoritative document.
+A simulated Franka Panda arm that looks at a table through a camera, recognises one of three objects, estimates where it is, and picks it up and places it on a target. Perception is a ResNet-18 pose network; control is damped-least-squares inverse kinematics driving a scripted grasp. Everything runs in MuJoCo.
 
-## Project goal
-Build a real perception-to-action manipulation pipeline for a simulated Franka Panda pick-and-place task using vision-based pose estimation and classical inverse kinematics.
+| Cube | Cylinder | Sphere |
+| --- | --- | --- |
+| ![cube](docs/media/demo_cube.gif) | ![cylinder](docs/media/demo_cylinder.gif) | ![sphere](docs/media/demo_sphere.gif) |
 
-## Real use case
-This is a real robotics task in simulation: perception identifies object pose, a control layer converts the estimate into motion, and the robot performs grasp and placement under varying noise conditions.
-
-## Current status
-Implemented and measured:
-- real MuJoCo simulation environment
-- pose-estimation network
-- classical IK controller
-- end-to-end pick-and-place pipeline
-- noise ablation and failure characterization
-- saved results in `results/`
-
-Not yet implemented:
-- learned residual policy (Phase 2)
-- image-conditioned end-to-end RL
-- hardware deployment claims
-
-## System architecture
 ```text
-RGB observation -> PoseNet (class + position + yaw)
-                -> IK waypoint state machine
-                -> joint targets / gripper control
+camera image ──► PoseNet ──► (class, x, y, z, yaw) ──► IK + 8-phase grasp script ──► joint targets ──► MuJoCo
 ```
 
-## Project structure
-- `src/p2a/` — sim, vision, control, and evaluation logic
-- `configs/default.yaml` — scene and task parameters
-- `scripts/` — dataset generation, training, and evaluation scripts
-- `results/` — saved performance metrics
-- `assets/franka_emika_panda/` — robot assets
-- `tests/` — unit and behavior checks
-- `PHASE_2.md` — the planned learned-control extension
+## Results
 
-## What is already validated
-The project documentation lists the following saved metrics:
-- Vision test: n = 720
-- class accuracy = 1.0
-- mean position error ≈ 2.46 mm
-- p95 ≈ 5.17 mm
-- IK evaluation: 200 targets, convergence rate = 1.0
-- mean executed position error ≈ 1.08 mm
-- e2e success ≈ 0.97 at 5 cm and 2.5 cm tolerance
-- noise ablation: clean 1.00, low 0.86, medium 0.42, high 0.16 at 5 cm
-- failure grid: object-specific brittleness strongly depends on noise and object type
+All numbers come from the JSON files in [`results/`](results), one seed, one scene distribution.
 
-These are real performance numbers tied to result files and trial counts.
+| Measure | Result | File |
+| --- | --- | --- |
+| Pose network, 720 test images | class accuracy 100%; position error mean 2.46 mm, p95 5.17 mm; cube yaw error mean 2.6° | `vision_eval.json` |
+| Inverse kinematics, 200 targets | 100% converge; executed error mean 1.08 mm; mean 6.8 iterations | `ik_eval.json` |
+| End to end with the pose network, 100 episodes | 97% placed within 2.5 cm (95% CI 91.6–99.0%); 2 drops, 1 place miss | `e2e.json` |
 
-## Key caveats from the project dossier
-The project makes several important clarifications:
-- the CNN is not the system used in the noise sweep; the noise sweep is done by injecting pose noise into the ground-truth pose estimate
-- grasp failure is a dominant failure mode under noise
-- the pipeline does not include tactile sensing or contact-aware adaptation
-- yaw supervision is weak for certain object classes
-- `PickPlaceResidualEnv` is not a full manipulation MDP yet
-- current e2e performance is based on one seed and one scene distribution
+Robustness to pose error, measured by adding Gaussian noise to the true pose (not the network's output), 50 episodes per level, success within 5 cm:
 
-## Phase 2 plan
-The next step is not image-conditioned RL. The correct first move is a pose-conditioned residual policy on top of IK.
+| Noise (position σ, yaw σ) | Success |
+| --- | --- |
+| none | 100% |
+| 5 mm, 2° | 86% |
+| 15 mm, 8° | 42% |
+| 30 mm, 15° | 16% |
 
-The plan is to:
-1. create a Gymnasium-like environment wrapper around the robot task
-2. train a residual controller on top of the classical IK baseline
-3. compare it against the same object × noise grid with matched tolerances and seeds
-4. save confidence intervals and success metrics in `results/`
-5. stop and publish a negative result if the policy does not beat the baseline under medium noise within the designated budget
+Per-object breakdown and failure modes: `failure_characterization.json`.
 
-## Why this project matters
-This project has:
-- a real simulation task
-- real evaluation files
-- measured success and failure modes
-- a clear baseline and a clear next research question
+## Run it
 
-## Engineering standards for this project
-- no end-to-end learning claim without a trained policy and saved results
-- no hardware claim without evidence
-- compare all new policies to the same baseline, object grid, and tolerance conditions
-- save metrics under `results/`
-- keep Phase 1 as the benchmark and Phase 2 as a controlled extension
+Python 3.10+. Upgrade pip first: pip 22 (Ubuntu 22.04's default) cannot do the editable install.
 
-## Setup
 ```bash
-python -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/python -m pytest -q
+python -m venv .venv && source .venv/bin/activate
+pip install --upgrade pip
+pip install -e ".[dev]"
+MUJOCO_GL=egl pytest -q              # 39 tests, about 10 s
 ```
 
-## Recommended next milestone
-Train and evaluate a pose-conditioned residual policy on top of the classical IK controller and compare it against the current Phase 1 numbers under identical conditions.
+Reproduce the results (the dataset is regenerated, not stored):
 
-## Final assessment
-It is grounded in real evaluation and a real manipulation task.
+```bash
+export MUJOCO_GL=egl
+python scripts/generate_dataset.py         # 6,000 rendered images -> data/pose_dataset
+python scripts/train_vision.py             # -> results/pose_model.pt
+python scripts/eval_vision.py              # -> results/vision_eval.json
+python scripts/eval_ik.py                  # -> results/ik_eval.json
+python scripts/run_e2e.py                  # -> results/e2e.json
+python scripts/run_noise_ablation.py       # -> results/noise_ablation.json
+python scripts/run_failure_characterization.py
+python scripts/render_demo.py --object cube
+```
+
+All parameters live in [`configs/default.yaml`](configs/default.yaml).
+
+## How it works
+
+[docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md) explains each library and module: the MuJoCo model, gravity compensation, the IK solver, the grasp state machine, the pose network and the evaluation harness.
+
+## Limits
+
+- Simulation only; no hardware.
+- The grasp is scripted. `PickPlaceResidualEnv` (Gymnasium) is ready for a learned correction policy, but none has been trained.
+- One seed and one object/lighting distribution.
+
+## Credits
+
+The Panda model comes from [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie) (Apache 2.0; see `assets/franka_emika_panda/LICENSE`).

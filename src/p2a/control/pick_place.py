@@ -9,7 +9,7 @@ classification.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -48,14 +48,14 @@ def circular_err_deg(a: float, b: float) -> float:
 @dataclass
 class EpisodeResult:
     object_type: str
-    obj_start: tuple            # (x, y, yaw)
-    target: tuple               # (x, y)
+    obj_start: tuple  # (x, y, yaw)
+    target: tuple  # (x, y)
     estimator: str
     est_class: str
     class_correct: bool
     est_pos_err_mm: float
-    est_yaw_err_deg: float | None   # only for cube
-    success: dict               # tolerance (m) -> bool
+    est_yaw_err_deg: float | None  # only for cube
+    success: dict  # tolerance (m) -> bool
     final_dist_m: float
     failure_mode: str
     phase_reached: str
@@ -105,9 +105,7 @@ class PickPlaceController:
         if not res.success:
             return False
         q_from, q_to = sim.arm_qpos, res.qpos
-        n_steps = max(
-            int(np.abs(q_to - q_from).max() / (self.cfg.joint_speed * sim.dt)), 1
-        )
+        n_steps = max(int(np.abs(q_to - q_from).max() / (self.cfg.joint_speed * sim.dt)), 1)
         for k in range(1, n_steps + 1):
             sim.set_arm_ctrl(q_from + (q_to - q_from) * (k / n_steps))
             sim.step()
@@ -115,9 +113,7 @@ class PickPlaceController:
         return True
 
     def set_gripper(self, open_: bool):
-        self.sim.set_gripper_ctrl(
-            self.cfg.gripper_open if open_ else self.cfg.gripper_closed
-        )
+        self.sim.set_gripper_ctrl(self.cfg.gripper_open if open_ else self.cfg.gripper_closed)
         self.sim.step(self.cfg.settle_steps)
 
 
@@ -138,9 +134,7 @@ def run_episode(
     est: PoseEstimate = estimator.estimate(sim)
     gt_pos, gt_yaw = sim.gt_object_pose()
     est_pos_err_mm = float(np.linalg.norm(est.pos - gt_pos) * 1000)
-    est_yaw_err = (
-        circular_err_deg(est.yaw, gt_yaw) if object_type == "cube" else None
-    )
+    est_yaw_err = circular_err_deg(est.yaw, gt_yaw) if object_type == "cube" else None
 
     spec = sim.specs[est.obj_class]  # grasp parameters from *predicted* class
     grasp_yaw = wrap_grasp_yaw(est.yaw) if spec.has_yaw else math.pi / 2

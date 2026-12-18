@@ -1,9 +1,8 @@
 import numpy as np
 import pytest
+from conftest import gl_available
 
 from p2a.sim import OBJECT_TYPES
-
-from conftest import gl_available
 
 
 @pytest.mark.parametrize("obj", OBJECT_TYPES)

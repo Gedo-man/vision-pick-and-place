@@ -26,9 +26,7 @@ def main():
     cfg = load_config(args.config)
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    ckpt = torch.load(
-        repo_path(cfg.train.checkpoint), map_location=device, weights_only=True
-    )
+    ckpt = torch.load(repo_path(cfg.train.checkpoint), map_location=device, weights_only=True)
     net = PoseNet()
     net.load_state_dict(ckpt["model"])
     net.to(device).eval()
@@ -50,16 +48,12 @@ def main():
             for j in range(len(x)):
                 pred_yaw = np.arctan2(py[j, 0], py[j, 1])
                 true_yaw = np.arctan2(ty[j, 0], ty[j, 1])
-                yaw_err = np.degrees(
-                    abs((pred_yaw - true_yaw + np.pi) % (2 * np.pi) - np.pi)
-                )
+                yaw_err = np.degrees(abs((pred_yaw - true_yaw + np.pi) % (2 * np.pi) - np.pi))
                 rows.append(
                     {
                         "class": classes[int(t["class"][j])],
                         "pred_class": classes[int(pred_cls[j])],
-                        "pos_err_mm": float(
-                            np.linalg.norm(pred_pos[j] - true_pos[j]) * 1000
-                        ),
+                        "pos_err_mm": float(np.linalg.norm(pred_pos[j] - true_pos[j]) * 1000),
                         "xy_err_mm": float(
                             np.linalg.norm(pred_pos[j][:2] - true_pos[j][:2]) * 1000
                         ),
@@ -81,9 +75,7 @@ def main():
         sub = [r for r in rows if r["class"] == c]
         entry = {
             "n": len(sub),
-            "class_accuracy": float(
-                np.mean([r["pred_class"] == r["class"] for r in sub])
-            ),
+            "class_accuracy": float(np.mean([r["pred_class"] == r["class"] for r in sub])),
             "pos_err_mm": stats([r["pos_err_mm"] for r in sub]),
             "xy_err_mm": stats([r["xy_err_mm"] for r in sub]),
         }

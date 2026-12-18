@@ -40,9 +40,7 @@ def main() -> None:
     action = env.action_space.sample()
     obs2, reward, terminated, truncated, step_info = env.step(action)
     print(f"action residual={action}")
-    print(
-        f"step reward={reward:.3f} terminated={terminated} truncated={truncated}"
-    )
+    print(f"step reward={reward:.3f} terminated={terminated} truncated={truncated}")
     print(
         f"lift={step_info['lift_success']} place={step_info['place_success']} "
         f"failure={step_info['failure_mode']} phase={step_info['phase_reached']}"

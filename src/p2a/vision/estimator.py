@@ -18,9 +18,9 @@ from p2a.sim import PickPlaceSim
 
 @dataclass
 class PoseEstimate:
-    pos: np.ndarray          # (3,) world frame, m
-    yaw: float               # rad; only meaningful for objects with identifiable yaw
-    obj_class: str           # "cube" | "cylinder" | "sphere"
+    pos: np.ndarray  # (3,) world frame, m
+    yaw: float  # rad; only meaningful for objects with identifiable yaw
+    obj_class: str  # "cube" | "cylinder" | "sphere"
     class_probs: np.ndarray | None = None
 
 

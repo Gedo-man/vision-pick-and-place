@@ -64,22 +64,14 @@ class PickPlaceSim:
             mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_JOINT, f"joint{i + 1}")
             for i in range(N_ARM_JOINTS)
         ]
-        self.arm_qpos_adr = np.array(
-            [self.model.jnt_qposadr[j] for j in self.arm_joint_ids]
-        )
-        self.arm_dof_adr = np.array(
-            [self.model.jnt_dofadr[j] for j in self.arm_joint_ids]
-        )
+        self.arm_qpos_adr = np.array([self.model.jnt_qposadr[j] for j in self.arm_joint_ids])
+        self.arm_dof_adr = np.array([self.model.jnt_dofadr[j] for j in self.arm_joint_ids])
         self.tcp_site = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_SITE, "tcp")
-        self.target_site = mujoco.mj_name2id(
-            self.model, mujoco.mjtObj.mjOBJ_SITE, "target_marker"
-        )
+        self.target_site = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_SITE, "target_marker")
         self.obj_qpos_adr = {}
         self.obj_body_id = {}
         for name in OBJECT_TYPES:
-            jid = mujoco.mj_name2id(
-                self.model, mujoco.mjtObj.mjOBJ_JOINT, f"obj_{name}_joint"
-            )
+            jid = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_JOINT, f"obj_{name}_joint")
             self.obj_qpos_adr[name] = self.model.jnt_qposadr[jid]
             self.obj_body_id[name] = mujoco.mj_name2id(
                 self.model, mujoco.mjtObj.mjOBJ_BODY, f"obj_{name}"
@@ -172,9 +164,7 @@ class PickPlaceSim:
         MuJoCo's integral-free position servos droop ~6 mm under load.
         """
         for _ in range(n):
-            self.data.qfrc_applied[self.arm_dof_adr] = self.data.qfrc_bias[
-                self.arm_dof_adr
-            ]
+            self.data.qfrc_applied[self.arm_dof_adr] = self.data.qfrc_bias[self.arm_dof_adr]
             mujoco.mj_step(self.model, self.data)
             if self.step_hook is not None:
                 self.step_hook(self)

@@ -35,16 +35,14 @@ def main():
     controller = PickPlaceController(sim, cfg)
 
     out = {"trials_per_level": n, "levels": {}}
-    for idx, (level, (pos_sigma, yaw_sigma)) in enumerate(
-        vars(cfg.eval.noise_levels).items()
-    ):
+    for idx, (level, (pos_sigma, yaw_sigma)) in enumerate(vars(cfg.eval.noise_levels).items()):
         rng = np.random.default_rng(cfg.seed * 1000 + idx)
         estimator = NoisyEstimator(pos_sigma, yaw_sigma, rng)
         t0 = time.time()
-        print(f"[{level}] pos_sigma={pos_sigma * 1000:.0f}mm yaw_sigma={yaw_sigma:.0f}deg", flush=True)
-        results = run_trials(
-            sim, controller, estimator, n, tols, rng, cfg.workspace, progress=True
+        print(
+            f"[{level}] pos_sigma={pos_sigma * 1000:.0f}mm yaw_sigma={yaw_sigma:.0f}deg", flush=True
         )
+        results = run_trials(sim, controller, estimator, n, tols, rng, cfg.workspace, progress=True)
         summary = aggregate(results, tols)
         summary["pos_sigma_mm"] = pos_sigma * 1000
         summary["yaw_sigma_deg"] = yaw_sigma

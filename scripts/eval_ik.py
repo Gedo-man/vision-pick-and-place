@@ -29,8 +29,13 @@ def main():
     sim = PickPlaceSim(cfg)
     ik = cfg.ik
     solver = IKSolver(
-        sim.model, damping=ik.damping, max_iters=ik.max_iters, tol_pos=ik.tol_pos,
-        tol_ori=ik.tol_ori, step_max=ik.step_max, nullspace_gain=ik.nullspace_gain,
+        sim.model,
+        damping=ik.damping,
+        max_iters=ik.max_iters,
+        tol_pos=ik.tol_pos,
+        tol_ori=ik.tol_ori,
+        step_max=ik.step_max,
+        nullspace_gain=ik.nullspace_gain,
     )
     ws = cfg.workspace
 
@@ -38,9 +43,7 @@ def main():
     import mujoco
 
     for _ in range(n):
-        target_pos = np.array(
-            [rng.uniform(*ws.x), rng.uniform(*ws.y), rng.uniform(0.02, 0.25)]
-        )
+        target_pos = np.array([rng.uniform(*ws.x), rng.uniform(*ws.y), rng.uniform(0.02, 0.25)])
         yaw = rng.uniform(0, math.pi)
         target_quat = topdown_quat(yaw)
 

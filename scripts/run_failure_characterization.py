@@ -29,12 +29,10 @@ import numpy as np
 from p2a.config import load_config, repo_path
 from p2a.control.ik import IKSolver, topdown_quat
 from p2a.control.pick_place import (
-    FAILURE_MODES,
     PickPlaceController,
     run_episode,
 )
 from p2a.eval import aggregate
-from p2a.eval.metrics import summarize_rate
 from p2a.sim import OBJECT_TYPES, PickPlaceSim
 from p2a.vision.estimator import GroundTruthEstimator, NoisyEstimator
 
@@ -52,9 +50,7 @@ def object_noise_grid(cfg, sim, controller, tols):
     grid = {}
     for oi, obj in enumerate(OBJECT_TYPES):
         grid[obj] = {}
-        for li, (level, (pos_sigma, yaw_sigma)) in enumerate(
-            vars(cfg.eval.noise_levels).items()
-        ):
+        for li, (level, (pos_sigma, yaw_sigma)) in enumerate(vars(cfg.eval.noise_levels).items()):
             rng = np.random.default_rng(cfg.seed * 10000 + oi * 100 + li)
             estimator = NoisyEstimator(pos_sigma, yaw_sigma, rng)
             results = []
@@ -63,9 +59,7 @@ def object_noise_grid(cfg, sim, controller, tols):
 
                 obj_xy_yaw, target_xy = sample_episode(rng, cfg.workspace)
                 results.append(
-                    run_episode(
-                        sim, controller, estimator, obj, obj_xy_yaw, target_xy, tols
-                    )
+                    run_episode(sim, controller, estimator, obj, obj_xy_yaw, target_xy, tols)
                 )
             cell = aggregate(results, tols)
             grid[obj][level] = {
@@ -74,8 +68,7 @@ def object_noise_grid(cfg, sim, controller, tols):
                 "final_dist_mm_median": cell["final_dist_mm"]["median"],
             }
             print(
-                f"  grid {obj}/{level}: "
-                f"{cell['success'][f'{max(tols):g}m']['successes']}/{n}",
+                f"  grid {obj}/{level}: {cell['success'][f'{max(tols):g}m']['successes']}/{n}",
                 flush=True,
             )
     return grid
@@ -84,8 +77,13 @@ def object_noise_grid(cfg, sim, controller, tols):
 def ik_conditioning_map(cfg, sim):
     ik = cfg.ik
     solver = IKSolver(
-        sim.model, damping=ik.damping, max_iters=ik.max_iters, tol_pos=ik.tol_pos,
-        tol_ori=ik.tol_ori, step_max=ik.step_max, nullspace_gain=ik.nullspace_gain,
+        sim.model,
+        damping=ik.damping,
+        max_iters=ik.max_iters,
+        tol_pos=ik.tol_pos,
+        tol_ori=ik.tol_ori,
+        step_max=ik.step_max,
+        nullspace_gain=ik.nullspace_gain,
     )
     radii = np.arange(0.25, 0.86, 0.025)
     angles = np.linspace(-ZONE_ANGLE, ZONE_ANGLE, 5)
@@ -95,8 +93,10 @@ def ik_conditioning_map(cfg, sim):
             for z, kind in ((0.025, "grasp"), (0.18, "hover")):
                 pos = np.array([r * math.cos(th), r * math.sin(th), z])
                 res = solver.solve(
-                    pos, topdown_quat(math.pi / 2),
-                    q_init=sim.home_arm_qpos, q_posture=sim.home_arm_qpos,
+                    pos,
+                    topdown_quat(math.pi / 2),
+                    q_init=sim.home_arm_qpos,
+                    q_posture=sim.home_arm_qpos,
                 )
                 rows.append(
                     {
@@ -117,9 +117,7 @@ def ik_conditioning_map(cfg, sim):
         by_radius[f"{r:.3f}"] = {
             "solve_rate": sum(x["solved"] for x in sub) / len(sub),
             "median_jac_cond": float(np.median([x["jac_cond"] for x in sub])),
-            "median_manipulability": float(
-                np.median([x["manipulability"] for x in sub])
-            ),
+            "median_manipulability": float(np.median([x["manipulability"] for x in sub])),
         }
     return {"samples": rows, "by_radius_grasp": by_radius}
 
@@ -142,8 +140,13 @@ def zone_stress(cfg, sim, controller, tols):
             obj = OBJECT_TYPES[len(results) % len(OBJECT_TYPES)]
             results.append(
                 run_episode(
-                    sim, controller, estimator, obj,
-                    (ox, oy, rng.uniform(-math.pi, math.pi)), (tx, ty), tols,
+                    sim,
+                    controller,
+                    estimator,
+                    obj,
+                    (ox, oy, rng.uniform(-math.pi, math.pi)),
+                    (tx, ty),
+                    tols,
                 )
             )
         agg = aggregate(results, tols)

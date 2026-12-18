@@ -141,9 +141,7 @@ class PoseDataset:
         target = {
             "class": self.class_idx[r["class"]],
             "pos": self.torch.from_numpy(pos),
-            "yaw": self.torch.tensor(
-                [np.sin(yaw), np.cos(yaw)], dtype=self.torch.float32
-            ),
+            "yaw": self.torch.tensor([np.sin(yaw), np.cos(yaw)], dtype=self.torch.float32),
             # yaw supervision only where yaw is identifiable (cube has the marker tab)
             "yaw_mask": self.torch.tensor(
                 1.0 if r["class"] == "cube" else 0.0, dtype=self.torch.float32

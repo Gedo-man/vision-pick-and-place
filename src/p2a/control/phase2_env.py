@@ -21,8 +21,7 @@ try:
     from gymnasium import spaces
 except ImportError as exc:  # pragma: no cover
     raise ImportError(
-        "PickPlaceResidualEnv requires gymnasium. "
-        "Install with: pip install gymnasium"
+        "PickPlaceResidualEnv requires gymnasium. Install with: pip install gymnasium"
     ) from exc
 
 from p2a.config import load_config
@@ -179,9 +178,7 @@ class PickPlaceResidualEnv(gym.Env):
 
         obj_idx = int(self.np_random.integers(0, len(self.objects)))
         self._object_type = self.objects[obj_idx]
-        self._obj_xy_yaw, self._target_xy = sample_episode(
-            self.np_random, self.cfg.workspace
-        )
+        self._obj_xy_yaw, self._target_xy = sample_episode(self.np_random, self.cfg.workspace)
         self.sim.reset(self._object_type, self._obj_xy_yaw, self._target_xy)
         self._estimate = self._base_estimator.estimate(self.sim)
 
@@ -195,9 +192,7 @@ class PickPlaceResidualEnv(gym.Env):
         }
         return obs, info
 
-    def step(
-        self, action: np.ndarray
-    ) -> tuple[np.ndarray, float, bool, bool, dict]:
+    def step(self, action: np.ndarray) -> tuple[np.ndarray, float, bool, bool, dict]:
         if self._estimate is None or self._object_type is None:
             raise RuntimeError("Call reset() before step().")
 

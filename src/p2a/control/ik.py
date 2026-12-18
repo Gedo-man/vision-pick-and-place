@@ -31,10 +31,10 @@ class IKResult:
     qpos: np.ndarray
     success: bool
     iters: int
-    pos_err: float          # m, at returned qpos
-    ori_err: float          # rad
-    jac_cond: float         # condition number of the 6x7 Jacobian at solution
-    manipulability: float   # sqrt(det(J J^T)), Yoshikawa measure
+    pos_err: float  # m, at returned qpos
+    ori_err: float  # rad
+    jac_cond: float  # condition number of the 6x7 Jacobian at solution
+    manipulability: float  # sqrt(det(J J^T)), Yoshikawa measure
 
 
 class IKSolver:
@@ -128,12 +128,9 @@ class IKSolver:
         eye6 = np.eye(6) * self.damping**2
         success = False
         iters = 0
-        for iters in range(1, self.max_iters + 1):
+        for iters in range(1, self.max_iters + 1):  # noqa: B007 (read after the loop)
             err = self._error(target_pos, target_quat, q)
-            if (
-                np.linalg.norm(err[:3]) < self.tol_pos
-                and np.linalg.norm(err[3:]) < self.tol_ori
-            ):
+            if np.linalg.norm(err[:3]) < self.tol_pos and np.linalg.norm(err[3:]) < self.tol_ori:
                 success = True
                 break
             J = self._jacobian()
@@ -141,9 +138,7 @@ class IKSolver:
             dq = J.T @ np.linalg.solve(JJt_damped, err)
             # bias toward the posture reference in the nullspace of the task
             J_pinv = J.T @ np.linalg.inv(JJt_damped)
-            dq += self.nullspace_gain * (
-                (np.eye(N_ARM_JOINTS) - J_pinv @ J) @ (q_posture - q)
-            )
+            dq += self.nullspace_gain * ((np.eye(N_ARM_JOINTS) - J_pinv @ J) @ (q_posture - q))
             step = np.abs(dq).max()
             if step > self.step_max:
                 dq *= self.step_max / step

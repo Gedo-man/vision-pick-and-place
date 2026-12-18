@@ -39,9 +39,7 @@ def pose_loss(out, target, pos_weight: float, yaw_weight: float):
     """CE for class, SmoothL1 for position, masked SmoothL1 for yaw (sin, cos)."""
     ce = nn.functional.cross_entropy(out["class_logits"], target["class"])
     pos = nn.functional.smooth_l1_loss(out["pos"], target["pos"])
-    yaw_err = nn.functional.smooth_l1_loss(
-        out["yaw"], target["yaw"], reduction="none"
-    ).mean(dim=1)
+    yaw_err = nn.functional.smooth_l1_loss(out["yaw"], target["yaw"], reduction="none").mean(dim=1)
     mask = target["yaw_mask"]
     yaw = (yaw_err * mask).sum() / mask.sum().clamp(min=1.0)
     total = ce + pos_weight * pos + yaw_weight * yaw
