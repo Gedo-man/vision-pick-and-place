@@ -13,7 +13,7 @@ from dataclasses import dataclass
 import mujoco
 import numpy as np
 
-from p2a.config import repo_path
+from vision_pick_place.config import repo_path
 
 OBJECT_TYPES = ("cube", "cylinder", "sphere")
 

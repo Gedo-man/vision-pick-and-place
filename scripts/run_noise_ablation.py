@@ -15,11 +15,11 @@ import time
 
 import numpy as np
 
-from p2a.config import load_config, repo_path
-from p2a.control.pick_place import PickPlaceController
-from p2a.eval import aggregate, run_trials
-from p2a.sim import PickPlaceSim
-from p2a.vision.estimator import NoisyEstimator
+from vision_pick_place.config import load_config, repo_path
+from vision_pick_place.control.pick_place import PickPlaceController
+from vision_pick_place.eval import aggregate, run_trials
+from vision_pick_place.sim import PickPlaceSim
+from vision_pick_place.vision.estimator import NoisyEstimator
 
 
 def main():

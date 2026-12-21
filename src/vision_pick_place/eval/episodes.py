@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import numpy as np
 
-from p2a.control.pick_place import (
+from vision_pick_place.control.pick_place import (
     FAILURE_MODES,
     EpisodeResult,
     PickPlaceController,
     run_episode,
 )
-from p2a.eval.metrics import summarize_rate
-from p2a.sim import OBJECT_TYPES, PickPlaceSim
+from vision_pick_place.eval.metrics import summarize_rate
+from vision_pick_place.sim import OBJECT_TYPES, PickPlaceSim
 
 
 def sample_episode(rng: np.random.Generator, ws) -> tuple[tuple, tuple]:

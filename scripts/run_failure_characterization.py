@@ -26,15 +26,15 @@ import time
 
 import numpy as np
 
-from p2a.config import load_config, repo_path
-from p2a.control.ik import IKSolver, topdown_quat
-from p2a.control.pick_place import (
+from vision_pick_place.config import load_config, repo_path
+from vision_pick_place.control.ik import IKSolver, topdown_quat
+from vision_pick_place.control.pick_place import (
     PickPlaceController,
     run_episode,
 )
-from p2a.eval import aggregate
-from p2a.sim import OBJECT_TYPES, PickPlaceSim
-from p2a.vision.estimator import GroundTruthEstimator, NoisyEstimator
+from vision_pick_place.eval import aggregate
+from vision_pick_place.sim import OBJECT_TYPES, PickPlaceSim
+from vision_pick_place.vision.estimator import GroundTruthEstimator, NoisyEstimator
 
 ZONES = {
     "near": (0.28, 0.38),
@@ -55,7 +55,7 @@ def object_noise_grid(cfg, sim, controller, tols):
             estimator = NoisyEstimator(pos_sigma, yaw_sigma, rng)
             results = []
             for _ in range(n):
-                from p2a.eval.episodes import sample_episode
+                from vision_pick_place.eval.episodes import sample_episode
 
                 obj_xy_yaw, target_xy = sample_episode(rng, cfg.workspace)
                 results.append(

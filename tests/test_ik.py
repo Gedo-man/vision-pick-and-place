@@ -5,7 +5,7 @@ import math
 import numpy as np
 import pytest
 
-from p2a.control.ik import IKSolver, topdown_quat
+from vision_pick_place.control.ik import IKSolver, topdown_quat
 
 
 @pytest.fixture(scope="module")

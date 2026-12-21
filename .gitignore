@@ -6,3 +6,8 @@ data/
 results/pose_model.pt
 results/*.mp4
 .pytest_cache/
+.venv/
+.ruff_cache/
+.vscode/
+.idea/
+.DS_Store

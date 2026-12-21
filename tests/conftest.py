@@ -4,8 +4,8 @@ import pytest
 
 os.environ.setdefault("MUJOCO_GL", "egl")
 
-from p2a.config import load_config
-from p2a.sim import PickPlaceSim
+from vision_pick_place.config import load_config
+from vision_pick_place.sim import PickPlaceSim
 
 
 @pytest.fixture(scope="session")

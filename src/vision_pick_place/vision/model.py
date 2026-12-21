@@ -1,7 +1,7 @@
 """ResNet18 backbone with pose-regression heads.
 
 Choice rationale: an 11M-parameter ImageNet-pretrained backbone is the right
-weight class for 8GB VRAM shared with a physics sim, and single-object pose
+size to share one GPU with a physics sim, and single-object pose
 regression from a fixed calibrated camera does not need a detector. Heads:
   class_logits -- 3-way object type
   pos          -- workspace-normalized (x, y, z)

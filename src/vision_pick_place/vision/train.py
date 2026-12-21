@@ -9,9 +9,9 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader
 
-from p2a.config import repo_path
-from p2a.vision.dataset import PoseDataset
-from p2a.vision.model import PoseNet, pose_loss
+from vision_pick_place.config import repo_path
+from vision_pick_place.vision.dataset import PoseDataset
+from vision_pick_place.vision.model import PoseNet, pose_loss
 
 
 def _collate_device(batch_target, device):

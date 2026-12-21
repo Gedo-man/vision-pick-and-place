@@ -2,8 +2,8 @@
      graspable objects, a visual target marker, and a fixed observation camera.
      Inactive objects are parked at x=1.8 (behind the observation camera, out
      of its frustum) so a single compiled model serves all three object types. -->
-<mujoco model="p2a_pick_place">
-  <include file="panda_p2a.xml"/>
+<mujoco model="vision_pick_and_place">
+  <include file="panda_pick_place.xml"/>
 
   <statistic center="0.4 0 0.3" extent="1.0"/>
 

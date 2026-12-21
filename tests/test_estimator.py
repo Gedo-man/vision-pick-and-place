@@ -1,6 +1,6 @@
 import numpy as np
 
-from p2a.vision.estimator import GroundTruthEstimator, NoisyEstimator
+from vision_pick_place.vision.estimator import GroundTruthEstimator, NoisyEstimator
 
 
 def test_ground_truth_matches_sim(sim):

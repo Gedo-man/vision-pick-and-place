@@ -13,9 +13,9 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from p2a.control.ik import IKSolver, topdown_quat
-from p2a.sim import PickPlaceSim
-from p2a.vision.estimator import PoseEstimate
+from vision_pick_place.control.ik import IKSolver, topdown_quat
+from vision_pick_place.sim import PickPlaceSim
+from vision_pick_place.vision.estimator import PoseEstimate
 
 FAILURE_MODES = ("none", "ik_failure", "grasp_miss", "drop", "place_miss")
 

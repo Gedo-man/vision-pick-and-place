@@ -1,4 +1,4 @@
-# How Perception-to-action works
+# How it works
 
 This guide follows one episode from start to finish, then explains each library and module it touches.
 
@@ -13,7 +13,7 @@ This guide follows one episode from start to finish, then explains each library 
 5. score                       distance from object to target vs 5 cm and 2.5 cm, using ground truth
 ```
 
-Code: `run_episode` in `src/p2a/control/pick_place.py`.
+Code: `run_episode` in `src/vision_pick_place/control/pick_place.py`.
 
 ## The libraries
 
@@ -23,13 +23,13 @@ Code: `run_episode` in `src/p2a/control/pick_place.py`.
 | **MuJoCo Menagerie Panda** | The robot model (meshes, joints, motors), copied into `assets/franka_emika_panda/`. |
 | **NumPy** | All IK and evaluation maths. |
 | **PyTorch + torchvision** | The ResNet-18 pose network and its training loop. |
-| **Gymnasium** | Standard RL environment interface, used only by the Phase 2 environment. |
+| **Gymnasium** | Standard RL environment interface, used only by the unused residual environment. |
 | **PyYAML** | Loads `configs/default.yaml`, the single place for every number. |
 | **imageio, imageio-ffmpeg, Pillow** | Save images, demo videos and filmstrips. |
 
 ## MuJoCo in 60 seconds
 
-MuJoCo reads an XML file (MJCF) that lists bodies, joints, motors (actuators), cameras, lights and contact geometry. In this project that file is `assets/franka_emika_panda/pick_place_scene.xml`, which includes `panda_p2a.xml` (the arm plus a `tcp` site between the fingertips) and adds the table, the three objects, the target marker and two cameras.
+MuJoCo reads an XML file (MJCF) that lists bodies, joints, motors (actuators), cameras, lights and contact geometry. In this project that file is `assets/franka_emika_panda/pick_place_scene.xml`, which includes `panda_pick_place.xml` (the arm plus a `tcp` site between the fingertips) and adds the table, the three objects, the target marker and two cameras.
 
 Two objects hold everything:
 
@@ -43,7 +43,7 @@ Key calls:
 - `mj_name2id` turns a name like `"joint3"` into an index; `jnt_qposadr` gives where that joint lives inside `qpos`.
 - `mujoco.Renderer` draws an off-screen image from a named camera. `MUJOCO_GL=egl` (GPU) or `osmesa` (CPU) selects a headless OpenGL backend.
 
-## Simulation wrapper — `src/p2a/sim/scene.py`
+## Simulation wrapper — `src/vision_pick_place/sim/scene.py`
 
 `PickPlaceSim` hides the MuJoCo indexing.
 
@@ -52,7 +52,7 @@ Key calls:
 - **Domain randomization.** `randomize_visuals` jitters light positions, brightness and material colours, so the network learns shape and position rather than one exact look.
 - **`step_hook`**: an optional callback after every physics step, used by the demo renderer to grab frames.
 
-## Inverse kinematics — `src/p2a/control/ik.py`
+## Inverse kinematics — `src/vision_pick_place/control/ik.py`
 
 Inverse kinematics answers: *which seven joint angles put the gripper at this position, pointing straight down, turned to this yaw?* There is no closed-form answer for a 7-joint arm, so it iterates.
 
@@ -68,7 +68,7 @@ Stop when position error < 1 mm and orientation error < 0.01 rad. It solves on a
 
 `topdown_quat(yaw)` builds the target orientation: gripper z-axis down, rotated by `yaw` about vertical.
 
-## Grasp controller — `src/p2a/control/pick_place.py`
+## Grasp controller — `src/vision_pick_place/control/pick_place.py`
 
 - `move_to(pos, yaw)` solves IK, then sends linearly interpolated joint targets at 1.2 rad/s, then holds for 120 steps so the arm settles.
 - `set_gripper(open)` commands the finger motor and waits 300 steps (0.6 s).
@@ -76,7 +76,7 @@ Stop when position error < 1 mm and orientation error < 0.01 rad. It solves on a
 - **Class-dependent heights.** Grasp and place heights come from the *predicted* class, so a misclassification causes a real failure.
 - **Failure labels.** `ik_failure` (no IK solution), `grasp_miss` (object did not rise 3.5 cm after lift), `drop` (lost during transfer), `place_miss` (released too far from target).
 
-## Pose network — `src/p2a/vision/`
+## Pose network — `src/vision_pick_place/vision/`
 
 - **Dataset** (`dataset.py`, `scripts/generate_dataset.py`): 6,000 images rendered at 448 px from the fixed observation camera, resized to 224 px, with random object, position, yaw and visuals. Labels come from the simulator. Split 80 / 8 / 12.
 - **Model** (`model.py`): ResNet-18 backbone (512 features) and three linear heads:
@@ -86,7 +86,7 @@ Stop when position error < 1 mm and orientation error < 0.01 rad. It solves on a
 - **Loss**: cross-entropy + 10 × SmoothL1(position) + 2 × SmoothL1(yaw). Yaw loss is masked out for the cylinder and sphere, whose yaw cannot be seen.
 - **Training** (`train.py`): 25 epochs, batch 64, AdamW with a cosine learning-rate schedule, checkpoint to `results/pose_model.pt` with the normalisation constants.
 
-## Estimators — `src/p2a/vision/estimator.py`
+## Estimators — `src/vision_pick_place/vision/estimator.py`
 
 Three interchangeable classes with one method, `estimate(sim) -> PoseEstimate`:
 
@@ -98,14 +98,14 @@ Three interchangeable classes with one method, `estimate(sim) -> PoseEstimate`:
 
 Swapping estimators isolates where a failure comes from: perception or control.
 
-## Evaluation — `src/p2a/eval/`, `scripts/`
+## Evaluation — `src/vision_pick_place/eval/`, `scripts/`
 
 `episodes.py` samples reproducible layouts (object and target at least 12 cm apart). `metrics.py` computes success rates with Wilson 95% confidence intervals. Each `scripts/run_*.py` writes one JSON file to `results/`.
 
-## Phase 2 environment — `src/p2a/control/phase2_env.py`
+## Unused experiment — `src/vision_pick_place/control/residual_env.py`
 
 `PickPlaceResidualEnv` wraps an episode as a Gymnasium environment. The observation is 14 numbers (estimated position and yaw, arm joints, gripper, target). The action is a correction of up to ±3 cm added to the estimated position. One action runs one full episode, so it is a one-step (bandit-style) problem. No policy has been trained on it yet.
 
 ## Configuration — `configs/default.yaml`
 
-Every tunable value: workspace bounds, object heights, controller speeds, IK gains and tolerances, dataset size, training hyperparameters, noise levels and trial counts. `src/p2a/config.py` loads it into attribute-style objects (`cfg.ik.damping`).
+Every tunable value: workspace bounds, object heights, controller speeds, IK gains and tolerances, dataset size, training hyperparameters, noise levels and trial counts. `src/vision_pick_place/config.py` loads it into attribute-style objects (`cfg.ik.damping`).

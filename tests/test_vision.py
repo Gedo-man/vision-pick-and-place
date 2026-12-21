@@ -3,7 +3,7 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from p2a.vision.model import PoseNet, pose_loss
+from vision_pick_place.vision.model import PoseNet, pose_loss
 
 
 @pytest.fixture(scope="module")

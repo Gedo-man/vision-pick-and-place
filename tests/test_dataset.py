@@ -11,7 +11,7 @@ from conftest import gl_available
 def tiny_dataset(cfg, tmp_path_factory, sim):
     if not gl_available(sim):
         pytest.skip("no GL context available")
-    from p2a.vision.dataset import generate
+    from vision_pick_place.vision.dataset import generate
 
     tmp_cfg = copy.deepcopy(cfg)
     root = tmp_path_factory.mktemp("ds")
@@ -34,7 +34,7 @@ def test_labels_within_workspace(tiny_dataset, cfg):
 
 def test_dataset_loads_and_normalizes(tiny_dataset):
     torch = pytest.importorskip("torch")
-    from p2a.vision.dataset import PoseDataset
+    from vision_pick_place.vision.dataset import PoseDataset
 
     root, tmp_cfg = tiny_dataset
     ds = PoseDataset(root, "train")
@@ -48,7 +48,7 @@ def test_dataset_loads_and_normalizes(tiny_dataset):
 
 def test_yaw_mask_only_for_cube(tiny_dataset):
     pytest.importorskip("torch")
-    from p2a.vision.dataset import PoseDataset
+    from vision_pick_place.vision.dataset import PoseDataset
 
     root, _ = tiny_dataset
     ds = PoseDataset(root, "train")
@@ -61,7 +61,7 @@ def test_yaw_mask_only_for_cube(tiny_dataset):
 def test_generation_deterministic_labels(cfg, tmp_path_factory, sim):
     if not gl_available(sim):
         pytest.skip("no GL context available")
-    from p2a.vision.dataset import generate
+    from vision_pick_place.vision.dataset import generate
 
     labels = []
     for name in ("a", "b"):

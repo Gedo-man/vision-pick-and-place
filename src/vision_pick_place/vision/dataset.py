@@ -12,8 +12,8 @@ import os
 import numpy as np
 from PIL import Image
 
-from p2a.config import repo_path
-from p2a.sim import OBJECT_TYPES, PickPlaceSim
+from vision_pick_place.config import repo_path
+from vision_pick_place.sim import OBJECT_TYPES, PickPlaceSim
 
 IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 IMAGENET_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)

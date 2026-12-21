@@ -5,8 +5,8 @@ import argparse
 import numpy as np
 import torch
 
-from p2a.config import load_config
-from p2a.vision.train import train
+from vision_pick_place.config import load_config
+from vision_pick_place.vision.train import train
 
 
 def main():

@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from conftest import gl_available
 
-from p2a.sim import OBJECT_TYPES
+from vision_pick_place.sim import OBJECT_TYPES
 
 
 @pytest.mark.parametrize("obj", OBJECT_TYPES)

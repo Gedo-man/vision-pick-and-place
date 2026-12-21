@@ -1,8 +1,8 @@
 """Smoke-test PickPlaceResidualEnv: reset + one random residual step.
 
 Usage:
-  MUJOCO_GL=egl python scripts/smoke_phase2_env.py
-  MUJOCO_GL=egl python scripts/smoke_phase2_env.py --noise medium
+  MUJOCO_GL=egl python scripts/smoke_residual_env.py
+  MUJOCO_GL=egl python scripts/smoke_residual_env.py --noise medium
 """
 
 from __future__ import annotations
@@ -12,8 +12,8 @@ import os
 
 os.environ.setdefault("MUJOCO_GL", "egl")
 
-from p2a.config import load_config
-from p2a.control.phase2_env import PickPlaceResidualEnv
+from vision_pick_place.config import load_config
+from vision_pick_place.control.residual_env import PickPlaceResidualEnv
 
 
 def main() -> None:
@@ -47,7 +47,7 @@ def main() -> None:
     )
     print(f"terminal obs shape={obs2.shape}")
     env.close()
-    print("smoke_phase2_env: ok")
+    print("smoke_residual_env: ok")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,9 @@
 """Render a pick-and-place episode to an mp4 (and a filmstrip png).
 
 Usage: MUJOCO_GL=egl python scripts/render_demo.py [--object cube] [--estimator gt|learned]
+
+The default, gt, uses the simulator's true object pose and needs no trained network.
+Use --estimator learned to run the full camera pipeline.
 """
 
 import argparse
@@ -9,10 +12,10 @@ import os
 import imageio
 import numpy as np
 
-from p2a.config import load_config, repo_path
-from p2a.control.pick_place import PickPlaceController, run_episode
-from p2a.sim import PickPlaceSim
-from p2a.vision.estimator import GroundTruthEstimator, LearnedEstimator
+from vision_pick_place.config import load_config, repo_path
+from vision_pick_place.control.pick_place import PickPlaceController, run_episode
+from vision_pick_place.sim import PickPlaceSim
+from vision_pick_place.vision.estimator import GroundTruthEstimator, LearnedEstimator
 
 
 def main():

@@ -3,12 +3,14 @@ requires = ["setuptools>=64"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "p2a"
+name = "vision-pick-and-place"
 version = "0.1.0"
 description = "Vision-guided pick-and-place: pose estimation -> classical IK -> simulated manipulation (MuJoCo + Franka Panda)"
+readme = "README.md"
+license = { text = "Apache-2.0" }
 requires-python = ">=3.10"
 dependencies = [
-    "mujoco>=3.1",
+    "mujoco>=3.1,<3.12",  # 3.12 moves the floor grid in renders, which breaks the trained network
     "numpy>=1.24",
     "torch>=2.1",
     "torchvision>=0.16",

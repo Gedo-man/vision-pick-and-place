@@ -1,12 +1,12 @@
-"""Gymnasium env for Phase 2 residual-on-IK learning.
+"""Unused experiment: a Gymnasium env for learning corrections to the grasp position.
 
-v0 MDP (options / sparse episodic / contextual bandit):
-  - ``reset`` samples a Phase-1 episode layout and returns a pose+proprio obs.
-  - ``step(action)`` adds a clipped residual (m) to the estimate seen at reset,
-    then runs the classical ``run_episode`` path once and terminates.
+No policy has been trained on it, and no reported result uses it.
 
-One RL transition = one full pick-and-place episode. This matches residual-on-IK
-and keeps Phase-2 eval honest against the Phase-1 controller + harness.
+  - ``reset`` samples an episode layout and returns a pose + arm-state observation.
+  - ``step(action)`` adds a clipped correction (m) to the estimate seen at reset,
+    runs the scripted ``run_episode`` once and terminates.
+
+One step is one full pick-and-place episode, so this is a one-step (bandit) problem.
 """
 
 from __future__ import annotations
@@ -24,11 +24,11 @@ except ImportError as exc:  # pragma: no cover
         "PickPlaceResidualEnv requires gymnasium. Install with: pip install gymnasium"
     ) from exc
 
-from p2a.config import load_config
-from p2a.control.pick_place import EpisodeResult, PickPlaceController, run_episode
-from p2a.eval.episodes import sample_episode
-from p2a.sim import OBJECT_TYPES, PickPlaceSim
-from p2a.vision.estimator import (
+from vision_pick_place.config import load_config
+from vision_pick_place.control.pick_place import EpisodeResult, PickPlaceController, run_episode
+from vision_pick_place.eval.episodes import sample_episode
+from vision_pick_place.sim import OBJECT_TYPES, PickPlaceSim
+from vision_pick_place.vision.estimator import (
     GroundTruthEstimator,
     NoisyEstimator,
     PoseEstimate,
@@ -41,7 +41,7 @@ DEFAULT_STEP_PENALTY = -0.05
 
 
 @dataclass
-class Phase2Obs:
+class ResidualObs:
     """Low-dimensional observation for pose-conditioned control."""
 
     est_pos: np.ndarray  # (3,)
@@ -146,7 +146,7 @@ class PickPlaceResidualEnv(gym.Env):
             dtype=np.float32,
         )
 
-        # Compat aliases used by the earlier stub.
+        # Sizes as plain numbers, for code that does not read the spaces.
         self.observation_dim = OBS_DIM
         self.action_dim = ACTION_DIM
 
@@ -160,7 +160,7 @@ class PickPlaceResidualEnv(gym.Env):
         return float(self.sim.data.ctrl[7] / max(self._gripper_open, 1.0))
 
     def _pack_obs(self, est: PoseEstimate, target_xy: tuple) -> np.ndarray:
-        return Phase2Obs(
+        return ResidualObs(
             est_pos=np.asarray(est.pos, dtype=np.float32),
             est_yaw=float(est.yaw),
             arm_qpos=self.sim.arm_qpos.astype(np.float32),
@@ -248,7 +248,3 @@ class PickPlaceResidualEnv(gym.Env):
         if self._owns_sim and self.sim is not None:
             self.sim.close()
             self.sim = None
-
-
-# Back-compat alias for the pre-Gymnasium stub name.
-PickPlaceEnvStub = PickPlaceResidualEnv

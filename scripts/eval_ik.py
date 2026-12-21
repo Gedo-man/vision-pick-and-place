@@ -12,9 +12,9 @@ import os
 
 import numpy as np
 
-from p2a.config import load_config, repo_path
-from p2a.control.ik import IKSolver, topdown_quat
-from p2a.sim import PickPlaceSim
+from vision_pick_place.config import load_config, repo_path
+from vision_pick_place.control.ik import IKSolver, topdown_quat
+from vision_pick_place.sim import PickPlaceSim
 
 
 def main():

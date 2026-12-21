@@ -6,8 +6,8 @@ Usage: MUJOCO_GL=egl python scripts/generate_dataset.py [--n 6000] [--config pat
 import argparse
 import time
 
-from p2a.config import load_config
-from p2a.vision.dataset import generate
+from vision_pick_place.config import load_config
+from vision_pick_place.vision.dataset import generate
 
 
 def main():

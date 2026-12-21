@@ -13,7 +13,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from p2a.sim import PickPlaceSim
+from vision_pick_place.sim import PickPlaceSim
 
 
 @dataclass
@@ -56,7 +56,7 @@ class LearnedEstimator:
     def __init__(self, checkpoint: str, cfg, device: str | None = None):
         import torch
 
-        from p2a.vision.model import PoseNet
+        from vision_pick_place.vision.model import PoseNet
 
         self.cfg = cfg
         self.torch = torch
@@ -70,7 +70,7 @@ class LearnedEstimator:
         self.pos_scale = np.asarray(ckpt["pos_scale"])
 
     def estimate(self, sim: PickPlaceSim) -> PoseEstimate:
-        from p2a.vision.dataset import IMAGENET_MEAN, IMAGENET_STD, resize_image
+        from vision_pick_place.vision.dataset import IMAGENET_MEAN, IMAGENET_STD, resize_image
 
         img = sim.render(camera=self.cfg.sim.obs_camera, size=self.cfg.sim.render_size)
         img = resize_image(img, self.cfg.sim.image_size)

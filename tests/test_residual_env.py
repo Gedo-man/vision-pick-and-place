@@ -1,4 +1,4 @@
-"""Tests for Phase 2 residual-on-IK Gymnasium env."""
+"""Tests for the residual-correction Gymnasium env (an unused experiment)."""
 
 from __future__ import annotations
 
@@ -8,14 +8,14 @@ from unittest.mock import MagicMock
 import numpy as np
 import pytest
 
-from p2a.control.phase2_env import (
+from vision_pick_place.control.pick_place import EpisodeResult
+from vision_pick_place.control.residual_env import (
     ACTION_DIM,
     OBS_DIM,
-    Phase2Obs,
     PickPlaceResidualEnv,
+    ResidualObs,
     _lift_success,
 )
-from p2a.control.pick_place import EpisodeResult
 
 
 def test_obs_dim_constant():
@@ -23,8 +23,8 @@ def test_obs_dim_constant():
     assert ACTION_DIM == 3
 
 
-def test_phase2_obs_packs_to_14():
-    obs = Phase2Obs(
+def test_residual_obs_packs_to_14():
+    obs = ResidualObs(
         est_pos=np.zeros(3, dtype=np.float32),
         est_yaw=0.1,
         arm_qpos=np.zeros(7, dtype=np.float32),
@@ -107,7 +107,7 @@ def test_spaces_without_mujoco_sim():
         sphere=SimpleNamespace(rest_z=0.03, grasp_z=0.03, has_yaw=False),
     )
 
-    with patch("p2a.control.phase2_env.PickPlaceController") as Ctrl:
+    with patch("vision_pick_place.control.residual_env.PickPlaceController") as Ctrl:
         Ctrl.return_value = MagicMock()
         env = PickPlaceResidualEnv(sim=mock_sim, cfg=cfg, noise=None)
         assert env.observation_space.shape == (OBS_DIM,)

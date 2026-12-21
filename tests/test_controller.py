@@ -3,13 +3,13 @@ import math
 import numpy as np
 import pytest
 
-from p2a.control.pick_place import (
+from vision_pick_place.control.pick_place import (
     PickPlaceController,
     run_episode,
     wrap_grasp_yaw,
 )
-from p2a.sim import OBJECT_TYPES
-from p2a.vision.estimator import GroundTruthEstimator, PoseEstimate
+from vision_pick_place.sim import OBJECT_TYPES
+from vision_pick_place.vision.estimator import GroundTruthEstimator, PoseEstimate
 
 TOLS = [0.05, 0.025]
 
