@@ -2,6 +2,8 @@
 
 A simulated Franka Panda arm picks up an object it sees through a camera and places it on a target. A neural network estimates what the object is and where it is; inverse kinematics and a fixed script move the arm. Everything runs in the MuJoCo physics simulator.
 
+Project website: https://ak-kalashnikov.github.io/vision-pick-and-place/
+
 | Cube | Cylinder | Sphere |
 | --- | --- | --- |
 | ![cube](docs/media/demo_cube.gif) | ![cylinder](docs/media/demo_cylinder.gif) | ![sphere](docs/media/demo_sphere.gif) |
@@ -11,7 +13,7 @@ A simulated Franka Panda arm picks up an object it sees through a camera and pla
 ## What was built
 
 1. **Scene.** A Panda arm, three objects (cube, cylinder, sphere), a target marker and a fixed camera. One object is used per episode, at a random position and rotation.
-2. **Pose network.** An ImageNet-pretrained ResNet-18 with three outputs: object class, position and yaw. It is trained on 6,000 images rendered in the simulator with random lighting and colours.
+2. **Pose network.** An ImageNet-pretrained ResNet-18 with three outputs: object class, position and yaw. It is trained on 4,800 images rendered in the simulator with random lighting and colours; another 1,200 are kept for validation and testing.
 3. **Arm control.** A damped-least-squares inverse kinematics solver, and an 8-step script: move above, descend, close, lift, transfer, lower, open, retreat.
 4. **Evaluation.** Scripts that test each part alone and then together, and record why each failed episode failed.
 
@@ -29,7 +31,7 @@ camera image -> pose network -> class, position, yaw -> inverse kinematics + scr
 | Inverse kinematics, 200 targets | all solved; mean position error 1.1 mm after moving the arm |
 | Full pipeline, 100 episodes | 97 placed within 2.5 cm (95% CI 91.6–99.0%) |
 
-The numbers come from the JSON files in [`results/`](results).
+The numbers come from the JSON files in [`results/`](results). A later re-run of the second and third tests gave the same success counts. The 720-image test was not re-run, because its images were not kept.
 
 ## Where it fails
 
@@ -44,7 +46,7 @@ The numbers come from the JSON files in [`results/`](results).
 | 15 mm, 8° | 42% |
 | 30 mm, 15° | 16% |
 
-- **A different-looking floor.** MuJoCo 3.12 and newer draw the floor's grid lines in a different place. With MuJoCo 3.17 the network's position error rose from about 2 mm to 28 mm and the full pipeline placed only 18 of 100 objects, so the network depends on the background it was trained on. The install is limited to MuJoCo versions below 3.12.
+- **A different-looking floor.** MuJoCo 3.12 and newer draw the floor's grid lines in a different place. With MuJoCo 3.17 the network's position error rose from about 2 mm to 28 mm and the full pipeline placed only 18 of 100 objects (a one-off check, not saved in `results/`), so the network depends on the background it was trained on. The install is limited to MuJoCo versions below 3.12.
 
 ## Limits
 

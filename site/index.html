@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vision pick and place: a simulated arm that picks up what it sees</title>
+  <meta name="description" content="A simulated Franka Panda arm that finds an object with a camera, picks it up and places it on a target. How it works, what was measured and where it fails.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Sections"><ul>
+  <li><a href="#how">How it works</a></li>
+  <li><a href="#results">Results</a></li>
+  <li><a href="#fails">Where it fails</a></li>
+  <li><a href="#limits">Limits</a></li>
+  <li><a href="#run">Run it</a></li>
+  <li><a href="https://github.com/ak-kalashnikov/vision-pick-and-place">GitHub</a></li>
+</ul></nav>
+<main id="main">
+  <header>
+    <h1>A simulated arm that picks up what it sees</h1>
+    <p class="lead">A Franka Panda arm looks at an object through a camera, works out what it is and where it is, picks it up and places it on a target. In 97 of 100 trials the object landed within 2.5 cm of the target. Everything runs in the MuJoCo physics simulator.</p>
+    <figure>
+      <img src="assets/pick_and_place_steps.png" width="2688" height="448" alt="Six frames of one run: the arm moves above a red cube, lowers, grips it, lifts it, lowers it onto a green disc and lets go.">
+      <figcaption>One successful run using the camera network, from left to right: approach, grasp, lift, place and release.</figcaption>
+    </figure>
+  </header>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><div>
+        <h3>Look</h3>
+        <p>A fixed camera takes one image of the table. Each trial has one object, a cube, cylinder or sphere, at a random position and rotation.</p>
+        <a href="https://github.com/ak-kalashnikov/vision-pick-and-place/blob/main/src/vision_pick_place/sim/scene.py">scene.py</a>
+      </div></li>
+      <li><div>
+        <h3>Estimate what and where</h3>
+        <p>A ResNet-18 neural network reads the image and gives the type of object, its position and its rotation. It was trained on 4,800 images made in the simulator, with random lighting and colours. Another 1,200 were kept for validation and testing.</p>
+        <a href="https://github.com/ak-kalashnikov/vision-pick-and-place/blob/main/src/vision_pick_place/vision/model.py">model.py</a>
+      </div></li>
+      <li><div>
+        <h3>Work out the joint angles</h3>
+        <p>Inverse kinematics finds the seven joint angles that put the gripper where it needs to be. It starts from a guess and improves it in small steps.</p>
+        <code class="eq">step = Jᵀ (J Jᵀ + λ²I)⁻¹ × error</code>
+        <p>J describes how each joint moves the gripper. The small λ term keeps the steps from becoming huge in awkward poses.</p>
+        <a href="https://github.com/ak-kalashnikov/vision-pick-and-place/blob/main/src/vision_pick_place/control/ik.py">ik.py</a>
+      </div></li>
+      <li><div>
+        <h3>Pick and place</h3>
+        <p>The movements are not learned. The arm follows a fixed script: move above, go down, close, lift, carry, lower, open, back away. If a trial fails, the code records why.</p>
+        <a href="https://github.com/ak-kalashnikov/vision-pick-and-place/blob/main/src/vision_pick_place/control/pick_place.py">pick_place.py</a>
+      </div></li>
+    </ol>
+    <div class="three">
+      <figure><video controls muted playsinline preload="metadata" src="assets/demo_cube.mp4" aria-label="The arm picks up a cube and places it on the target"></video><figcaption>Cube</figcaption></figure>
+      <figure><video controls muted playsinline preload="metadata" src="assets/demo_cylinder.mp4" aria-label="The arm picks up a cylinder and places it on the target"></video><figcaption>Cylinder</figcaption></figure>
+      <figure><video controls muted playsinline preload="metadata" src="assets/demo_sphere.mp4" aria-label="The arm picks up a sphere and places it on the target"></video><figcaption>Sphere</figcaption></figure>
+    </div>
+    <p>These are three successful runs using the camera network, not a random sample.</p>
+    <p>The <a href="https://github.com/ak-kalashnikov/vision-pick-and-place/blob/main/docs/HOW_IT_WORKS.md">full guide</a> explains every part of the code.</p>
+  </section>
+
+  <section id="results">
+    <h2>Results</h2>
+    <p>Each part was tested alone, then all together.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Results by part">
+    <table>
+      <thead><tr><th scope="col">Test</th><th scope="col">Result</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Camera network, 720 test images</th><td>Right type of object every time. Position off by 2.5 mm on average, and cube rotation by 2.6°.</td></tr>
+        <tr><th scope="row">Inverse kinematics, 200 targets</th><td>All solved. The gripper ended up 1.1 mm from the target on average.</td></tr>
+        <tr><th scope="row">Everything together, 100 trials</th><td>97 placed within 2.5 cm (95% confidence interval 91.6% to 99.0%).</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>The numbers come from the <a href="https://github.com/ak-kalashnikov/vision-pick-and-place/tree/main/results">result files in the repo</a>. The second and third tests were run again later and gave the same success counts. The 720-image test was not run again, because its images were not kept.</p>
+  </section>
+
+  <section id="fails">
+    <h2>Where it fails</h2>
+    <h3>Spheres</h3>
+    <p>All three failures were spheres: 30 of 33 were placed, against 34 of 34 cubes and 33 of 33 cylinders.</p>
+    <h3>Close to the base</h3>
+    <p>Only 4 of 15 trials worked when the object and target were 28 to 38 cm from the robot's base, even when the arm was given the object's true position. In 10 of the 11 failures, inverse kinematics found no solution. Further out, 15 of 15 worked at 42 to 58 cm, 14 of 15 at 60 to 70 cm and 13 of 15 at 70 to 78 cm. Success in this test means within 5 cm.</p>
+    <h3>Wrong position estimates</h3>
+    <p>The arm looks once and never corrects itself. To see how much that matters, random error was added to the object's true position. The camera network was not used in this test.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Success with added error">
+    <table>
+      <caption>50 trials per row. Success means within 5 cm of the target.</caption>
+      <thead><tr><th scope="col">Typical added error</th><th scope="col">Success</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">None</th><td>100%</td></tr>
+        <tr><th scope="row">5 mm and 2°</th><td>86%</td></tr>
+        <tr><th scope="row">15 mm and 8°</th><td>42%</td></tr>
+        <tr><th scope="row">30 mm and 15°</th><td>16%</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <h3>A different-looking floor</h3>
+    <p>MuJoCo 3.12 and newer draw the floor's grid lines in a different place. In one check with version 3.17, the network's position error rose from about 2 mm to 28 mm, and only 18 of 100 trials worked. The network depends on the background it was trained on, so the install is limited to versions below 3.12. That check is not saved in the result files.</p>
+  </section>
+
+  <section id="limits">
+    <h2>Limits</h2>
+    <ul>
+      <li>It has only run in simulation, never on a real arm.</li>
+      <li>There is one object at a time, in one scene, tested with one random seed.</li>
+      <li>The arm's movements are scripted, not learned. The repo includes an unused experiment for learning corrections, but nothing has been trained with it.</li>
+      <li>The arm looks once. It does not check its grasp or try again.</li>
+      <li>Clutter, other objects and other camera positions have not been tested.</li>
+      <li>The trained network is not shared, so the camera results cannot be repeated without training it again. A newly trained network may give different numbers.</li>
+    </ul>
+  </section>
+
+  <section id="run">
+    <h2>Run it</h2>
+    <p>You need Python 3.10 or newer. This demo gives the arm the object's true position, so it needs no trained network.</p>
+<pre tabindex="0" aria-label="Commands to install and run the demo"><code>git clone https://github.com/ak-kalashnikov/vision-pick-and-place.git
+cd vision-pick-and-place
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install --upgrade pip
+pip install -e ".[dev]"
+export MUJOCO_GL=egl    # use osmesa on a machine without a GPU
+python scripts/render_demo.py --object cube</code></pre>
+    <p>The trained network is not in the repo. The <a href="https://github.com/ak-kalashnikov/vision-pick-and-place#run-it">README</a> shows how to train it and run the full pipeline.</p>
+  </section>
+</main>
+<footer><a href="https://github.com/ak-kalashnikov/vision-pick-and-place">Source code on GitHub</a>, under the Apache 2.0 licence.</footer>
+</body>
+</html>
