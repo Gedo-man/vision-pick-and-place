@@ -1,7 +1,5 @@
 # How it works
 
-This guide follows one episode from start to finish, then explains each library and module it touches.
-
 ## One episode, end to end
 
 ```text
@@ -24,10 +22,10 @@ Code: `run_episode` in `src/vision_pick_place/control/pick_place.py`.
 | **NumPy** | All IK and evaluation maths. |
 | **PyTorch + torchvision** | The ResNet-18 pose network and its training loop. |
 | **Gymnasium** | Standard RL environment interface, used only by the unused residual environment. |
-| **PyYAML** | Loads `configs/default.yaml`, the single place for every number. |
+| **PyYAML** | Loads `configs/default.yaml`. |
 | **imageio, imageio-ffmpeg, Pillow** | Save images, demo videos and filmstrips. |
 
-## MuJoCo in 60 seconds
+## MuJoCo
 
 MuJoCo reads an XML file (MJCF) that lists bodies, joints, motors (actuators), cameras, lights and contact geometry. In this project that file is `assets/franka_emika_panda/pick_place_scene.xml`, which includes `panda_pick_place.xml` (the arm plus a `tcp` site between the fingertips) and adds the table, the three objects, the target marker and two cameras.
 
@@ -49,7 +47,7 @@ Key calls:
 
 - **One model, three objects.** All objects are in the XML. Each episode one is placed on the table and the other two are parked at x = 1.8 m, out of view.
 - **Gravity compensation.** Before every step it sets `qfrc_applied = qfrc_bias` on the arm joints: an extra torque equal to what gravity and Coriolis forces need. The real Panda does this inside its controller; without it the position motors sag about 6 mm.
-- **Domain randomization.** `randomize_visuals` jitters light positions, brightness and material colours, so the network learns shape and position rather than one exact look.
+- **Domain randomization.** `randomize_visuals` jitters light positions, brightness and material colours in the training images. It does not move the floor's grid lines, and the network fails when they move (see the README).
 - **`step_hook`**: an optional callback after every physics step, used by the demo renderer to grab frames.
 
 ## Inverse kinematics — `src/vision_pick_place/control/ik.py`
@@ -61,7 +59,7 @@ Each iteration:
 1. **Error.** Forward kinematics gives where the `tcp` site is now. The error is 6 numbers: 3 for position, 3 for orientation (a rotation vector from the current to the target quaternion).
 2. **Jacobian.** `mj_jacSite` returns `J` (6×7): how much each joint moves the gripper in each direction.
 3. **Damped least squares step.** `dq = Jᵀ (J Jᵀ + λ² I)⁻¹ · error`. The `λ² I` term (λ = 0.05) keeps the step finite near singular poses, where plain inversion would give huge joint moves.
-4. **Nullspace posture term.** Seven joints for a six-number task leaves one free direction. `(I − J⁺ J)(q_home − q)` moves along that free direction toward the home posture without disturbing the gripper, which keeps the elbow in a sensible place.
+4. **Nullspace posture term.** Seven joints for a six-number task leaves one free direction. `(I − J⁺ J)(q_home − q)` moves along that free direction toward the home posture without disturbing the gripper, which keeps the joints near the home pose.
 5. **Safety.** Scale the step to at most 0.3 rad per joint; clip to joint limits.
 
 Stop when position error < 1 mm and orientation error < 0.01 rad. It solves on a private `MjData` copy, so solving never moves the live robot. It also reports the Jacobian condition number and manipulability, which measure how close the arm is to a singular pose.
@@ -108,4 +106,4 @@ Swapping estimators isolates where a failure comes from: perception or control.
 
 ## Configuration — `configs/default.yaml`
 
-Every tunable value: workspace bounds, object heights, controller speeds, IK gains and tolerances, dataset size, training hyperparameters, noise levels and trial counts. `src/vision_pick_place/config.py` loads it into attribute-style objects (`cfg.ik.damping`).
+Workspace bounds, object heights, controller speeds, IK gains and tolerances, dataset size, training hyperparameters, noise levels and trial counts. `src/vision_pick_place/config.py` loads it into attribute-style objects (`cfg.ik.damping`).

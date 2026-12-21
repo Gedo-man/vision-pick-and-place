@@ -1,4 +1,4 @@
-"""Failure-mode characterization beyond the flat noise ablation.
+"""Where and how the pipeline fails.
 
 Three studies:
   1. object x noise grid   -- which geometries fail under which noise regimes,

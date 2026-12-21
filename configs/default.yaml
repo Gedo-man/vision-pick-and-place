@@ -51,7 +51,7 @@ train:
   checkpoint: results/pose_model.pt
 
 eval:
-  success_tolerances: [0.05, 0.025]   # m, headline and strict
+  success_tolerances: [0.05, 0.025]   # m
   e2e_trials: 100
   ik_targets: 200
   # noise ablation: [pos_sigma_m, yaw_sigma_deg]; "clean" baseline is [0, 0]

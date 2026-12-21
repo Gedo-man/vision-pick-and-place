@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vision pick and place: a simulated arm that picks up what it sees</title>
+  <title>Vision pick and place</title>
   <meta name="description" content="A simulated Franka Panda arm that finds an object with a camera, picks it up and places it on a target. How it works, what was measured and where it fails.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
@@ -20,7 +20,7 @@
 </ul></nav>
 <main id="main">
   <header>
-    <h1>A simulated arm that picks up what it sees</h1>
+    <h1>Vision pick and place</h1>
     <p class="lead">A Franka Panda arm looks at an object through a camera, works out what it is and where it is, picks it up and places it on a target. In 97 of 100 trials the object landed within 2.5 cm of the target. Everything runs in the MuJoCo physics simulator.</p>
     <figure>
       <img src="assets/pick_and_place_steps.png" width="2688" height="448" alt="Six frames of one run: the arm moves above a red cube, lowers, grips it, lifts it, lowers it onto a green disc and lets go.">
@@ -60,7 +60,7 @@
       <figure><video controls muted playsinline preload="metadata" src="assets/demo_sphere.mp4" aria-label="The arm picks up a sphere and places it on the target"></video><figcaption>Sphere</figcaption></figure>
     </div>
     <p>These are three successful runs using the camera network, not a random sample.</p>
-    <p>The <a href="https://github.com/ak-kalashnikov/vision-pick-and-place/blob/main/docs/HOW_IT_WORKS.md">full guide</a> explains every part of the code.</p>
+    <p>More detail: <a href="https://github.com/ak-kalashnikov/vision-pick-and-place/blob/main/docs/HOW_IT_WORKS.md">HOW_IT_WORKS.md</a>.</p>
   </section>
 
   <section id="results">

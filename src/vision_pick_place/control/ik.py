@@ -1,7 +1,6 @@
 """Damped-least-squares inverse kinematics for the Panda arm.
 
-Iterative Jacobian IK with Tikhonov damping and a nullspace posture bias --
-the same algorithm dm_control's inverse_kinematics utility implements. Runs
+Iterative Jacobian IK with Tikhonov damping and a nullspace posture bias. Runs
 on a private MjData scratch buffer, so solving never disturbs the live sim.
 """
 

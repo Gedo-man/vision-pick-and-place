@@ -1,4 +1,4 @@
-"""Robustness ablation: pipeline success rate vs injected vision noise.
+"""Noise ablation: pipeline success rate vs injected vision noise.
 
 Uses ground-truth pose + calibrated Gaussian noise so the noise level is exact
 and controlled (the learned estimator's own error is characterized separately

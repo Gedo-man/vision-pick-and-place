@@ -8,6 +8,8 @@ Project website: https://ak-kalashnikov.github.io/vision-pick-and-place/
 | --- | --- | --- |
 | ![cube](docs/media/demo_cube.gif) | ![cylinder](docs/media/demo_cylinder.gif) | ![sphere](docs/media/demo_sphere.gif) |
 
+These are three successful runs using the camera network, not a random sample.
+
 **Result:** 97 of 100 objects placed within 2.5 cm of the target, using only the camera image to locate the object.
 
 ## What was built
@@ -21,7 +23,7 @@ Project website: https://ak-kalashnikov.github.io/vision-pick-and-place/
 camera image -> pose network -> class, position, yaw -> inverse kinematics + script -> arm
 ```
 
-[docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md) explains each part in detail.
+More detail: [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md).
 
 ## Results
 
@@ -72,7 +74,7 @@ Render a demo using the true object position. This needs no trained network:
 python scripts/render_demo.py --object cube
 ```
 
-The trained network is not stored in the repo. To train it and run the full pipeline:
+The trained network is not shared, so the camera results cannot be repeated without training it again, and a new network may give different numbers. To train it and run the full pipeline:
 
 ```bash
 python scripts/generate_dataset.py       # 6,000 images in data/
