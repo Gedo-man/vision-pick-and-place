@@ -48,7 +48,7 @@ The numbers come from the JSON files in [`results/`](results). A later re-run of
 | 15 mm, 8° | 42% |
 | 30 mm, 15° | 16% |
 
-- **A different-looking floor.** MuJoCo 3.12 and newer draw the floor's grid lines in a different place. With MuJoCo 3.17 the network's position error rose from about 2 mm to 28 mm and the full pipeline placed only 18 of 100 objects (a one-off check, not saved in `results/`), so the network depends on the background it was trained on. The install is limited to MuJoCo versions below 3.12.
+- **A different-looking floor.** MuJoCo 3.12 and newer draw the floor's grid lines in a different place. With MuJoCo 3.17 the network's position error rose from about 2 mm to 28 mm and the full pipeline placed only 18 of 100 objects ([`e2e_mujoco_3_17.json`](results/e2e_mujoco_3_17.json)), so the network depends on the background it was trained on. The install is limited to MuJoCo versions below 3.12.
 
 ## Limits
 
