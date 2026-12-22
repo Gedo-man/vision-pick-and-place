@@ -2,7 +2,7 @@
 
 A simulated Franka Panda arm picks up an object it sees through a camera and places it on a target. A neural network estimates what the object is and where it is; inverse kinematics and a fixed script move the arm. Everything runs in the MuJoCo physics simulator.
 
-Project website: https://ak-kalashnikov.github.io/vision-pick-and-place/
+Project website: https://gedo-man.github.io/vision-pick-and-place/
 
 | Cube | Cylinder | Sphere |
 | --- | --- | --- |
