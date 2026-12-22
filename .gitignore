@@ -3,6 +3,7 @@ __pycache__/
 *.egg-info/
 build/
 data/
+!/site/data/
 results/pose_model.pt
 results/*.mp4
 .pytest_cache/

@@ -5,10 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vision pick and place</title>
   <meta name="description" content="A simulated Franka Panda arm that finds an object with a camera and places it on a target: method, results and limits.">
-  <script>document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("theme"); } catch {} })() || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+  <meta name="author" content="Gedo-man">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Vision pick and place">
+  <meta property="og:description" content="A simulated Franka Panda arm that finds an object with a camera and places it on a target: method, results and limits.">
+  <meta property="og:url" content="https://gedo-man.github.io/vision-pick-and-place/">
+  <meta property="og:image" content="https://gedo-man.github.io/vision-pick-and-place/images/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- always light, unless the visitor has pressed the Dark button -->
+  <script>document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("theme"); } catch {} })() || "light";</script>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
-  <style>.map { background: #fff; padding: .5rem; border: 1px solid var(--line); } video { width: 100%; height: auto; display: block; } .cols .note { margin: .4rem 0 0; } .three { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.2rem; } .narrow { max-width: 24rem !important; }</style>
+  <style>.map { background: #fff; padding: .5rem; border: 1px solid var(--line); } video { width: 100%; height: auto; display: block; } .cols .note { margin: .4rem 0 0; } .three { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.2rem; } .narrow { max-width: 24rem !important; margin-inline: auto; }</style>
   <script type="module" src="site.js"></script>
 </head>
 <body>
@@ -21,11 +29,13 @@
   </nav></header>
   <div class="page">
     <aside class="toc" aria-label="On this page"><ol>
+      <li><a href="#abstract">Abstract</a></li>
       <li><a href="#question">Question</a></li>
       <li><a href="#method">Method</a></li>
       <li><a href="#results">Results</a></li>
       <li><a href="#limits">Limits</a></li>
       <li><a href="#reproduce">Reproduce it</a></li>
+      <li><a href="#cite">Cite</a></li>
     </ol></aside>
     <main id="main">
       <div class="title">
@@ -35,6 +45,12 @@
         <p class="links"><a class="button main" href="https://github.com/Gedo-man/vision-pick-and-place">Code</a><a class="button" href="#results">Results</a><a class="button" href="#limits">Limits</a></p>
       </div>
       <section>
+        <div class="abstract">
+          <h2 id="abstract">Abstract</h2>
+          <p>A simulated Franka Panda arm picks up one object and places it on a target, using one camera image to find it. A ResNet-18 estimates the object's type, position and rotation. Inverse kinematics and a fixed script move the arm. It placed 97 of 100 objects within 2.5 cm of the target. It often fails close to its base, or when the background changes, and it has never run on a real arm.</p>
+        </div>
+      </section>
+      <section>
         <h2 id="question">Question</h2>
 <p>Can an arm pick up an object using only one camera image to find it, and where does that stop working?</p>
 <p>The arm is a simulated Franka Panda. A neural network estimates what the object is and where it is. Inverse kinematics and a fixed script do the rest. It has only run in the MuJoCo physics simulator, never on a real arm.</p><figure class=""><div class=""><div><img class="" src="assets/pick_and_place_steps.png" width="2688" height="448" alt="Six frames of one run: the arm moves above a red cube, lowers, grips it, lifts it, lowers it onto a green disc and lets go."></div></div><figcaption><b>Figure 1.</b> One successful run using the camera network: approach, grasp, lift, place and release.</figcaption></figure>
@@ -42,7 +58,7 @@
       <section>
         <h2 id="method">Method</h2>
 <h3>1. Look</h3><p>A fixed camera takes one image of the table. Each trial has one object, a cube, cylinder or sphere, at a random position and rotation.</p><figure class=""><div class="cols three"><div><img class="" src="assets/camera_cube.jpg" width="640" height="640" alt="Camera view of the table with a cube. A white cross marks the estimated position, on the cube."><p class=note>Cube</p></div><div><img class="" src="assets/camera_cylinder.jpg" width="640" height="640" alt="Camera view of the table with a cylinder. A white cross marks the estimated position, on the cylinder."><p class=note>Cylinder</p></div><div><img class="" src="assets/camera_sphere.jpg" width="640" height="640" alt="Camera view of the table with a sphere. A white cross marks the estimated position, on the sphere."><p class=note>Sphere</p></div></div><figcaption><b>Figure 2.</b> What the camera sees. The white cross is where the network says the object is. It was drawn on afterwards; the network does not see it.</figcaption></figure><p class="source">Code: <a href="https://github.com/Gedo-man/vision-pick-and-place/blob/5433d8129cc070fd6b410d3eddadfd7e2338ce12/src/vision_pick_place/sim/scene.py#L178-L185">scene.py, <code>render</code></a></p><h3>2. Estimate what and where</h3><p>A ResNet-18 neural network reads the image, shrunk to 224 × 224 pixels, and gives the type of object, its position and its rotation. It started from ImageNet weights and was trained on 4,800 images made in the simulator, with random lighting and colours. Another 1,200 were kept for validation and testing.</p>
-<p>The three outputs are trained together by reducing one combined error:</p><div class="eq"><math display="block"><mtext>loss</mtext><mo>=</mo><msub><mi>L</mi><mrow><mtext>type</mtext></mrow></msub><mo>+</mo><mn>10</mn><msub><mi>L</mi><mrow><mtext>position</mtext></mrow></msub><mo>+</mo><mn>2</mn><msub><mi>L</mi><mrow><mtext>rotation</mtext></mrow></msub></math></div><p>Rotation counts only for the cube, because a cylinder or sphere looks the same from every side. Training runs for 25 passes over the images, and the version with the lowest position error on the validation images is kept.</p><p class="source">Code: <a href="https://github.com/Gedo-man/vision-pick-and-place/blob/5433d8129cc070fd6b410d3eddadfd7e2338ce12/src/vision_pick_place/vision/model.py#L16-L33">model.py, <code>PoseNet</code></a>, <a href="https://github.com/Gedo-man/vision-pick-and-place/blob/5433d8129cc070fd6b410d3eddadfd7e2338ce12/src/vision_pick_place/vision/model.py#L36-L44">model.py, <code>pose_loss</code></a></p><h3>3. Work out the joint angles</h3><p>Inverse kinematics finds the seven joint angles that put the gripper where it needs to be. It starts from a guess and improves it in small steps:</p><div class="eq"><math display="block"><mtext>Δq</mtext><mo>=</mo><msup><mi>J</mi><mrow><mo>⊤</mo></mrow></msup><mo stretchy="false">(</mo><mi>J</mi><msup><mi>J</mi><mrow><mo>⊤</mo></mrow></msup><mo>+</mo><msup><mi>λ</mi><mrow><mn>2</mn></mrow></msup><mi>I</mi><msup><mo stretchy="false">)</mo><mrow><mo>−1</mo></mrow></msup><mi>e</mi></math></div><p><i>e</i> is how far the gripper is from its target, and <i>J</i> describes how each joint moves the gripper. The small <i>λ</i> term (0.05) keeps the steps from becoming huge in awkward poses. A second, smaller term, not shown, pulls the joints towards the home pose. The solver stops within 1 mm and 0.01 radians of the target, or gives up after 150 steps.</p><p class="source">Code: <a href="https://github.com/Gedo-man/vision-pick-and-place/blob/5433d8129cc070fd6b410d3eddadfd7e2338ce12/src/vision_pick_place/control/ik.py#L113-L157">ik.py, <code>solve</code></a></p><h3>4. Pick and place</h3><p>The movements are not learned. The arm follows a fixed script: move above, go down, close, lift, carry, lower, open, back away. If a trial fails, the code records why: no joint solution, missed grasp, dropped object, or placed too far away.</p><p class="source">Code: <a href="https://github.com/Gedo-man/vision-pick-and-place/blob/5433d8129cc070fd6b410d3eddadfd7e2338ce12/src/vision_pick_place/control/pick_place.py#L120-L201">pick_place.py, <code>run_episode</code></a></p><figure class=""><div class="cols three"><div><video controls muted playsinline preload="metadata" src="assets/demo_cube.mp4" aria-label="The arm picks up a cube and places it on the target"></video><p class=note>Cube</p></div><div><video controls muted playsinline preload="metadata" src="assets/demo_cylinder.mp4" aria-label="The arm picks up a cylinder and places it on the target"></video><p class=note>Cylinder</p></div><div><video controls muted playsinline preload="metadata" src="assets/demo_sphere.mp4" aria-label="The arm picks up a sphere and places it on the target"></video><p class=note>Sphere</p></div></div><figcaption><b>Figure 3.</b> Three successful runs using the camera network, not a random sample.</figcaption></figure>
+<p>The three outputs are trained together by reducing one combined error:</p><div class="eq"><math display="block"><mtext>loss</mtext><mo>=</mo><msub><mi>L</mi><mrow><mtext>type</mtext></mrow></msub><mo>+</mo><mn>10</mn><msub><mi>L</mi><mrow><mtext>position</mtext></mrow></msub><mo>+</mo><mn>2</mn><msub><mi>L</mi><mrow><mtext>rotation</mtext></mrow></msub></math></div><p>Rotation counts only for the cube, because a cylinder or sphere looks the same from every side. Training runs for 25 passes over the images, and the version with the lowest position error on the validation images is kept.</p><p class="source">Code: <a href="https://github.com/Gedo-man/vision-pick-and-place/blob/5433d8129cc070fd6b410d3eddadfd7e2338ce12/src/vision_pick_place/vision/model.py#L16-L33">model.py, <code>PoseNet</code></a>, <a href="https://github.com/Gedo-man/vision-pick-and-place/blob/5433d8129cc070fd6b410d3eddadfd7e2338ce12/src/vision_pick_place/vision/model.py#L36-L44">model.py, <code>pose_loss</code></a></p><h3>3. Work out the joint angles</h3><p>Inverse kinematics finds the seven joint angles that put the gripper where it needs to be. It starts from a guess and improves it in small steps:</p><div class="eq"><math display="block"><mtext>Δq</mtext><mo>=</mo><msup><mi>J</mi><mrow><mo>⊤</mo></mrow></msup><mo stretchy="false">(</mo><mi>J</mi><msup><mi>J</mi><mrow><mo>⊤</mo></mrow></msup><mo>+</mo><msup><mi>λ</mi><mrow><mn>2</mn></mrow></msup><mi>I</mi><msup><mo stretchy="false">)</mo><mrow><mo>−1</mo></mrow></msup><mi>e</mi></math></div><p><i>e</i> is how far the gripper is from its target, and <i>J</i> describes how each joint moves the gripper. The small <i>λ</i> term (0.05) keeps the steps from becoming huge in awkward poses. A second, smaller term, not shown, pulls the joints towards the home pose. The solver stops within 1 mm and 0.01 radians of the target, or gives up after 150 steps.</p><p class="source">Code: <a href="https://github.com/Gedo-man/vision-pick-and-place/blob/5433d8129cc070fd6b410d3eddadfd7e2338ce12/src/vision_pick_place/control/ik.py#L113-L157">ik.py, <code>solve</code></a></p><h3>4. Pick and place</h3><p>The movements are not learned. The arm follows a fixed script: move above, go down, close, lift, carry, lower, open, back away. If a trial fails, the code records why: no joint solution, missed grasp, dropped object, or placed too far away.</p><p class="source">Code: <a href="https://github.com/Gedo-man/vision-pick-and-place/blob/5433d8129cc070fd6b410d3eddadfd7e2338ce12/src/vision_pick_place/control/pick_place.py#L120-L201">pick_place.py, <code>run_episode</code></a></p><figure class=""><div class="cols three"><div><video data-autoplay controls muted loop playsinline preload="metadata" src="assets/demo_cube.mp4" aria-label="The arm picks up a cube and places it on the target"></video><p class=note>Cube</p></div><div><video data-autoplay controls muted loop playsinline preload="metadata" src="assets/demo_cylinder.mp4" aria-label="The arm picks up a cylinder and places it on the target"></video><p class=note>Cylinder</p></div><div><video data-autoplay controls muted loop playsinline preload="metadata" src="assets/demo_sphere.mp4" aria-label="The arm picks up a sphere and places it on the target"></video><p class=note>Sphere</p></div></div><figcaption><b>Figure 3.</b> Three successful runs using the camera network, not a random sample.</figcaption></figure>
       </section>
       <section>
         <h2 id="results">Results</h2>
@@ -63,6 +79,15 @@ export MUJOCO_GL=egl    # use osmesa on a machine without a GPU
 python scripts/render_demo.py --object cube</code></pre><p>To train the network and run the full pipeline:</p><pre tabindex="0"><code>python scripts/generate_dataset.py    # 6,000 images
 python scripts/train_vision.py
 python scripts/run_e2e.py</code></pre><p>All settings are in <a href="https://github.com/Gedo-man/vision-pick-and-place/blob/main/configs/default.yaml">default.yaml</a>. More detail: <a href="https://github.com/Gedo-man/vision-pick-and-place/blob/main/docs/HOW_IT_WORKS.md">HOW_IT_WORKS.md</a>.</p><h3>Methods and models used</h3><ul><li>ResNet-18: He, Zhang, Ren and Sun, CVPR 2016, with ImageNet weights from torchvision.</li><li>Franka Panda model: <a href="https://github.com/google-deepmind/mujoco_menagerie">MuJoCo Menagerie</a>.</li><li>MuJoCo: Todorov, Erez and Tassa, IROS 2012.</li><li>Confidence intervals: Wilson, 1927.</li></ul>
+      </section>
+      <section>
+        <h2 id="cite">Cite</h2>
+        <pre><code>@software{vision_pick_and_place,
+  title  = {Vision pick and place},
+  author = {Gedo-man},
+  year   = {2026},
+  url    = {https://github.com/Gedo-man/vision-pick-and-place}
+}</code></pre>
       </section>
     </main>
   </div>
