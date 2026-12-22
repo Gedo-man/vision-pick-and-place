@@ -1,0 +1,37 @@
+{
+  "slug": "vision-pick-and-place",
+  "name": "Pick and place",
+  "title": "A robot arm that picks what it sees",
+  "summary": "A simulated Franka Panda arm finds an object in one camera image, picks it up and places it on a target. A ResNet-18 estimates where the object is.",
+  "result": "It placed 97 of 100 objects within 2.5 cm of the target, in simulation.",
+  "links": {
+    "code": "https://github.com/Gedo-man/vision-pick-and-place",
+    "site": "https://gedo-man.github.io/vision-pick-and-place/"
+  },
+  "skills": [
+    "Python",
+    "PyTorch",
+    "MuJoCo",
+    "Computer vision",
+    "Inverse kinematics"
+  ],
+  "date": "2026",
+  "sections": [
+    {
+      "title": "How it works",
+      "body": "The network estimates the object's type, position and rotation. Inverse kinematics and a fixed script then move the arm."
+    },
+    {
+      "title": "Measured",
+      "body": "In 100 simulated trials, 97 objects landed within 2.5 cm of the target. All three failures were spheres."
+    },
+    {
+      "title": "Not solved yet",
+      "body": "It often fails close to the arm's base, or when the background changes. It has never run on a real arm."
+    }
+  ],
+  "cover": {
+    "src": "images/preview.png",
+    "alt": "The camera's view of a cube, a cylinder and a sphere, each marked where the network found it"
+  }
+}
