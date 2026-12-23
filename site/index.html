@@ -69,13 +69,13 @@
       </section>
       <section>
         <h2 id="reproduce">Reproduce it</h2>
-<p>You need Python 3.10 or newer. This demo gives the arm the object's true position, so it needs no trained network.</p><pre tabindex="0"><code>git clone https://github.com/Gedo-man/vision-pick-and-place.git
+<p>You need Python 3.10 or newer. This run gives the arm the object's true position, so it needs no trained network.</p><pre tabindex="0"><code>git clone https://github.com/Gedo-man/vision-pick-and-place.git
 cd vision-pick-and-place
 python3 -m venv .venv &amp;&amp; source .venv/bin/activate
 pip install --upgrade pip
 pip install -e ".[dev]"
 export MUJOCO_GL=egl    # use osmesa on a machine without a GPU
-python scripts/render_demo.py --object cube</code></pre><p>To train the network and run the full pipeline:</p><pre tabindex="0"><code>python scripts/generate_dataset.py    # 6,000 images
+python scripts/render_run.py --object cube</code></pre><p>To train the network and run the full pipeline:</p><pre tabindex="0"><code>python scripts/generate_dataset.py    # 6,000 images
 python scripts/train_vision.py
 python scripts/run_e2e.py</code></pre><p>All settings are in <a href="https://github.com/Gedo-man/vision-pick-and-place/blob/main/configs/default.yaml">default.yaml</a>. More detail: <a href="https://github.com/Gedo-man/vision-pick-and-place/blob/main/docs/HOW_IT_WORKS.md">HOW_IT_WORKS.md</a>.</p><h3>Methods and models used</h3><ul><li>ResNet-18: He, Zhang, Ren and Sun, CVPR 2016, with ImageNet weights from torchvision.</li><li>Franka Panda model: <a href="https://github.com/google-deepmind/mujoco_menagerie">MuJoCo Menagerie</a>.</li><li>MuJoCo: Todorov, Erez and Tassa, IROS 2012.</li><li>Confidence intervals: Wilson, 1927.</li></ul>
       </section>

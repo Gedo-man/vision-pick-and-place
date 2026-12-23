@@ -1,6 +1,6 @@
 """Render a pick-and-place episode to an mp4 (and a filmstrip png).
 
-Usage: MUJOCO_GL=egl python scripts/render_demo.py [--object cube] [--estimator gt|learned]
+Usage: MUJOCO_GL=egl python scripts/render_run.py [--object cube] [--estimator gt|learned]
 
 The default, gt, uses the simulator's true object pose and needs no trained network.
 Use --estimator learned to run the full camera pipeline.
@@ -22,7 +22,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--object", default="cube", choices=["cube", "cylinder", "sphere"])
     ap.add_argument("--estimator", default="gt", choices=["gt", "learned"])
-    ap.add_argument("--out", default="results/demo")
+    ap.add_argument("--out", default="results/run")
     ap.add_argument("--seed", type=int, default=3)
     args = ap.parse_args()
 

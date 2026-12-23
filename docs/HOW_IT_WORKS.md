@@ -23,7 +23,7 @@ Code: `run_episode` in `src/vision_pick_place/control/pick_place.py`.
 | **PyTorch + torchvision** | The ResNet-18 pose network and its training loop. |
 | **Gymnasium** | Standard RL environment interface, used only by the unused residual environment. |
 | **PyYAML** | Loads `configs/default.yaml`. |
-| **imageio, imageio-ffmpeg, Pillow** | Save images, demo videos and filmstrips. |
+| **imageio, imageio-ffmpeg, Pillow** | Save images, videos and filmstrips. |
 
 ## MuJoCo
 
@@ -48,7 +48,7 @@ Key calls:
 - **One model, three objects.** All objects are in the XML. Each episode one is placed on the table and the other two are parked at x = 1.8 m, out of view.
 - **Gravity compensation.** Before every step it sets `qfrc_applied = qfrc_bias` on the arm joints: an extra torque equal to what gravity and Coriolis forces need. The real Panda does this inside its controller; without it the position motors sag about 6 mm.
 - **Domain randomization.** `randomize_visuals` jitters light positions, brightness and material colours in the training images. It does not move the floor's grid lines, and the network fails when they move (see the README).
-- **`step_hook`**: an optional callback after every physics step, used by the demo renderer to grab frames.
+- **`step_hook`**: an optional callback after every physics step, used by the video renderer to grab frames.
 
 ## Inverse kinematics — `src/vision_pick_place/control/ik.py`
 

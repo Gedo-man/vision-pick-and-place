@@ -2,8 +2,6 @@
 
 A simulated Franka Panda arm picks up an object it sees through a camera and places it on a target. A neural network estimates what the object is and where it is; inverse kinematics and a fixed script move the arm. Everything runs in the MuJoCo physics simulator.
 
-**Live website:** https://gedo-man.github.io/vision-pick-and-place/
-
 | Cube | Cylinder | Sphere |
 | --- | --- | --- |
 | ![cube](docs/media/demo_cube.gif) | ![cylinder](docs/media/demo_cylinder.gif) | ![sphere](docs/media/demo_sphere.gif) |
@@ -68,10 +66,10 @@ export MUJOCO_GL=egl          # use osmesa on a machine without a GPU
 pytest -q
 ```
 
-Render a demo using the true object position. This needs no trained network:
+Render one pick-and-place run using the true object position. This needs no trained network:
 
 ```bash
-python scripts/render_demo.py --object cube
+python scripts/render_run.py --object cube
 ```
 
 The trained network is not shared, so the camera results cannot be repeated without training it again, and a new network may give different numbers. To train it and run the full pipeline:
@@ -79,7 +77,7 @@ The trained network is not shared, so the camera results cannot be repeated with
 ```bash
 python scripts/generate_dataset.py       # 6,000 images in data/
 python scripts/train_vision.py           # writes results/pose_model.pt
-python scripts/render_demo.py --object cube --estimator learned
+python scripts/render_run.py --object cube --estimator learned
 python scripts/run_e2e.py
 ```
 
