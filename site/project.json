@@ -2,32 +2,32 @@
   "slug": "vision-pick-and-place",
   "name": "Pick and place",
   "title": "A robot arm that picks what it sees",
-  "summary": "A simulated Franka Panda arm finds an object in one camera image, picks it up and places it on a target. A ResNet-18 estimates where the object is.",
+  "summary": "Can an arm pick up an object using one camera image to find it, and where does that stop working? A simulated Franka Panda arm finds a cube, cylinder or sphere, picks it up and places it on a target.",
   "result": "It placed 97 of 100 objects within 2.5 cm of the target, in simulation.",
   "links": {
     "code": "https://github.com/Gedo-man/vision-pick-and-place",
     "site": "https://gedo-man.github.io/vision-pick-and-place/"
   },
   "skills": [
-    "Python",
-    "PyTorch",
-    "MuJoCo",
     "Computer vision",
-    "Inverse kinematics"
+    "Robotics",
+    "PyTorch",
+    "Inverse kinematics",
+    "MuJoCo"
   ],
   "date": "2026",
   "sections": [
     {
       "title": "How it works",
-      "body": "The network estimates the object's type, position and rotation. Inverse kinematics and a fixed script then move the arm."
+      "body": "A ResNet-18 network, trained on 4,800 simulated images, estimates the object's type, position and rotation. Inverse kinematics works out the joint angles, and a fixed script moves the arm. The movements are not learned."
     },
     {
       "title": "Measured",
-      "body": "In 100 simulated trials, 97 objects landed within 2.5 cm of the target. All three failures were spheres."
+      "body": "On 720 test images the network named every object correctly and was off by 2.5 mm on average. In 100 full trials, all 67 cubes and cylinders were placed, and 30 of 33 spheres."
     },
     {
       "title": "Not solved yet",
-      "body": "It often fails close to the arm's base, or when the background changes. It has never run on a real arm."
+      "body": "The arm looks once and never corrects itself. Close to its base, only 4 of 15 trials worked, even when it was given the true position. When a newer simulator version moved the floor's grid lines, only 18 of 100 trials worked, so the network depends on the background it was trained on. It has never run on a real arm."
     }
   ],
   "cover": {
